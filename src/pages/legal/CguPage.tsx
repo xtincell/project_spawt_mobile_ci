@@ -48,8 +48,7 @@ export default function CguPage() {
             Tu es responsable de l'accès à ta ligne.
           </li>
           <li>
-            Tu dois avoir au moins 16 ans{" "}
-            <mark>[À VALIDER PAR JURISTE&nbsp;: âge]</mark>.
+            Tu dois avoir au moins 13 ans.
           </li>
           <li>
             Tu peux supprimer ton compte à tout moment (dans l'app ou par
