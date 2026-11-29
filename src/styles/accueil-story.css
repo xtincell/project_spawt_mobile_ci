@@ -65,7 +65,7 @@
   content: ""; position: absolute; inset: 0; z-index: -1; opacity: .1;
   background: url("/brand/decor/pattern-v4.webp") 50% 50% / 38rem auto;
 }
-.inside-phone { width: 100%; max-width: 16rem; margin: auto; background: var(--noir); border: 5px solid var(--noir); border-radius: 1.65rem; box-shadow: 0 .7rem 1.5rem rgba(0,0,0,.22); overflow: hidden; }
+.inside-phone { width: 100%; max-width: clamp(16rem,21vw,19rem); margin: auto; background: var(--noir); border: 5px solid var(--noir); border-radius: 1.65rem; box-shadow: 0 .7rem 1.5rem rgba(0,0,0,.22); overflow: hidden; }
 .inside-phone img { display: block; width: 100%; height: auto; }
 .inside-stage figcaption { min-width: 0; }
 .inside-stage figcaption strong { display: block; margin-bottom: .85rem; font: 700 clamp(1.5rem,2.55vw,2.9rem)/1.06 var(--font-display); letter-spacing: -.035em; }
@@ -94,7 +94,7 @@
   .city-copy > p:not(.story-kicker), .palais-heading > p:not(.story-kicker) { max-width: 50ch; }
   .city-view { min-height: 0; aspect-ratio: 2.02; }
   .city-view figcaption { bottom: 1rem; }
-  .inside-steps { display: flex; max-width: none; margin-top: 1.4rem; border: 0; gap: .3rem; }
+  .inside-steps { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); max-width: none; margin-top: 1.4rem; border: 0; gap: .35rem; }
   .inside-steps button { flex: 1; min-width: 0; justify-content: center; gap: .3rem; padding: .5rem .15rem; min-height: 2.85rem; font-size: clamp(.9rem,3.4vw,1.15rem); border: 1px solid var(--line-strong); border-radius: var(--r-pill); }
   .inside-steps button > img:first-child { width: 1rem; height: 1rem; }
   .inside-steps .inside-arrow { display: none; }
@@ -107,8 +107,11 @@
 }
 @media (max-width: 480px) {
   .inside-stage { grid-template-columns: 1fr; gap: 1.2rem; padding: 1.4rem .95rem; }
-  .inside-phone { max-width: min(70%, 13rem); }
-  .inside-stage figcaption { margin-inline: auto; max-width: 28rem; }
+  .inside-phone { max-width: min(96%, 18rem); }
+  .inside-steps { grid-template-columns: repeat(4,minmax(max-content,1fr)); }
+  .inside-steps button { font-size: .87rem; }
+  .inside-steps button > img:first-child { display: none; }
+  .inside-stage figcaption { grid-row: 1; width: 100%; margin-inline: auto; max-width: 28rem; }
   .city-copy h2, .inside h2, .palais-heading h2 { font-size: clamp(2.8rem,11.3vw,4.3rem); }
   .accueil .lecha-choices { flex-wrap: nowrap; gap: .35rem; }
   .accueil .lecha-choices button { font-size: .78rem; padding-right: .6rem; }

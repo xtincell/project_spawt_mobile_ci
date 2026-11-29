@@ -7,7 +7,9 @@ it("relie chaque geste de l’app à son aperçu et à son explication", () => {
   render(<InsideSpawt />);
   const choices = within(screen.getByRole("group", { name: "Parcourir les écrans de SPAWT" }));
   for (const [action, description] of [
-    ["Choisir", /la fiche de Le Cha/i], ["Garder", /Mes envies/i], ["Repérer", /carte des adresses/i],
+    ["Accueil", /accueil de SPAWT/i], ["Carte", /carte des adresses/i], ["Fiche", /fiche d’un spawt/i],
+    ["Avis", /avis d’Alexandre/i], ["Menu", /menu dans SPAWT/i],
+    ["Sélections", /distinction de Le Cha/i], ["Envies", /mes envies/i],
   ] as const) {
     const button = choices.getByRole("button", { name: action });
     fireEvent.click(button);
