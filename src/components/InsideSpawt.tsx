@@ -2,9 +2,41 @@ import { useState } from "react";
 
 const art = "/brand/accueil/";
 const steps = [
-  { action: "Repérer", title: "Trouve une table dans ton quartier.", detail: "Parcours les repères sur la carte d’Abidjan. Touche une adresse pour voir ce qui t’y attend.", screen: "app-carte-explorer.webp", alt: "La carte des adresses d’Abidjan dans SPAWT.", icon: "etablissement" },
-  { action: "Choisir", title: "Vois ce qui a plu à table.", detail: "Chez Le Cha, un membre a aimé le goût et la déco. Sa photo et ses notes sur le service t’aident à faire ton choix.", screen: "app-fiche-le-cha.webp", alt: "La fiche de Le Cha avec l’avis sur la cuisine, le cadre et le service.", icon: "commenter" },
-  { action: "Garder", title: "Retrouve tes spawts préférés.", detail: "Enregistre IN’ Concept Store dans tes adresses. Ses Eggs Benedict te tentent aussi ? Ajoute le plat à tes favoris, à part.", screen: "app-envies-enregistrees.webp", alt: "Mes envies dans SPAWT, avec le lieu IN’ Concept Store enregistré et les Eggs Benedict dans les favoris plats.", icon: "plats" },
+  {
+    action: "Accueil", title: "Où manger à Abidjan ?",
+    detail: "Feuillette les idées du jour ou choisis un contexte, du repas rapide à la sortie en duo.",
+    screen: "app-accueil-56.webp", alt: "Accueil de SPAWT avec les cinq contextes de découverte et les suggestions du jour.", icon: "etablissement",
+  },
+  {
+    action: "Carte", title: "Une adresse près de toi.",
+    detail: "Parcours la carte d’Abidjan et touche un repère pour découvrir le spawt.",
+    screen: "app-carte-explorer.webp", alt: "Carte des adresses d’Abidjan dans SPAWT.", icon: "etablissement",
+  },
+  {
+    action: "Fiche", title: "Fais connaissance avec le lieu.",
+    detail: "Retrouve l’adresse, le budget par personne et la note de La Bande. Touche le nombre de spawters pour lire leurs avis.",
+    screen: "app-fiche-49.webp", alt: "Fiche d’un spawt avec son identité et les rubriques de l’établissement.", icon: "commenter",
+  },
+  {
+    action: "Avis", title: "Le burger d’Alexandre, en détail.",
+    detail: "Ouvre son avis pour voir la photo de son assiette et les notes qu’il donne à la cuisine, au cadre et au service.",
+    screen: "app-avis-49.webp", alt: "Avis d’Alexandre sur Le Cha avec sa photo du burger coupé et ses trois notes.", icon: "commenter",
+  },
+  {
+    action: "Menu", title: "Repère le plat qui te tente.",
+    detail: "Parcours les plats par catégorie et retrouve le prix de chacun. Les infos du menu indiquent la date du relevé.",
+    screen: "app-menu-49.webp", alt: "Menu dans SPAWT avec les plats classés par catégorie et leurs prix en F CFA.", icon: "menu",
+  },
+  {
+    action: "Sélections", title: "Une table pour un tête-à-tête.",
+    detail: "Dans l’aperçu de Le Cha, ouvre « Rendez-vous d’Orient » pour découvrir les autres adresses de la sélection de novembre.",
+    screen: "app-selection-49.webp", alt: "Distinction de Le Cha et sélection de novembre dans SPAWT.", icon: "hospitalite",
+  },
+  {
+    action: "Envies", title: "Garde l’adresse et le plat.",
+    detail: "Enregistre un spawt pour ta prochaine sortie. Tu peux aussi garder un plat dans tes favoris.",
+    screen: "app-envies-enregistrees.webp", alt: "Mes envies dans SPAWT avec un lieu enregistré et un plat en favoris.", icon: "plats",
+  },
 ] as const;
 
 export function InsideSpawt() {

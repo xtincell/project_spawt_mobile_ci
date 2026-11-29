@@ -41,7 +41,14 @@ function AccueilContent() {
   const [transferPanel, setTransferPanel] = useState<HTMLDivElement | null>(null);
   usePageTitle(brand.title);
   useEffect(() => {
-    if (location.hash === "#telecharger") window.scrollTo({ top: 0, behavior: "instant" });
+    if (location.hash === "#telecharger") {
+      window.scrollTo({ top: 0, behavior: "instant" });
+      return;
+    }
+    const target = document.getElementById(location.hash.slice(1));
+    if (!target) return;
+    const frame = requestAnimationFrame(() => target.scrollIntoView({ block: "start", behavior: "instant" }));
+    return () => cancelAnimationFrame(frame);
   }, [location.hash]);
   const download = <ApkDownload className="accueil-apk" onDownload={journey.startDownload} onReceived={journey.reportApkReceived} transferPanel={transferPanel} />;
   return <div className="accueil" id="contenu-accueil" tabIndex={-1}>

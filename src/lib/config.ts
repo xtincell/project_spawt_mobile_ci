@@ -14,6 +14,9 @@ export const PLAYSTORE_URL = env.VITE_PLAYSTORE_URL || undefined;
 /** Quiz du Palais (site sœur, déjà en ligne). */
 export const QUIZ_URL = env.VITE_QUIZ_URL || "https://quiz.spawt.online";
 
+/** Espace des établissements (site sœur). */
+export const PRO_URL = "https://pro.spawt.online";
+
 /** Compte Instagram de la marque. */
 export const INSTAGRAM_URL = "https://instagram.com/spawt.ci";
 

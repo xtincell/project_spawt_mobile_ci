@@ -772,7 +772,7 @@ a:hover {
   }
 
   .site-footer__cols {
-    grid-template-columns: 1.4fr 1fr 1fr;
+    grid-template-columns: 1.3fr repeat(4, 1fr);
   }
 }
 

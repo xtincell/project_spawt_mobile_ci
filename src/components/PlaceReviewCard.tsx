@@ -18,7 +18,7 @@ function Avatar({ variant }: { variant: string }) {
 function Member({ place }: { place: CommunityPlace }) {
   return <div className="lecha-author"><Avatar variant={portraits[place.slug][0]} />
     <span><strong>{place.reviewer}</strong><small>{place.title}</small></span>
-    <span className="lecha-score" aria-label={`Note : ${place.score} sur 5`}>{place.score}<small>/5</small></span>
+    <span className="lecha-score" aria-label={`Note : ${place.score} sur 5`}><span aria-hidden="true">★</span>{place.score.toLocaleString("fr-FR")}<small>/5</small></span>
   </div>;
 }
 

@@ -14,7 +14,7 @@ export const communityPlaces: CommunityPlace[] = [
     slug: "le-cha", id: leCha.placeId, name: leCha.name, address: "Marcory · Abidjan", specialty: "Asian coffee house",
     meal: { src: "lecha-table-960.webp", width: 960, height: 1280, alt: leCha.photoAlt, credit: "Photo de la visite" },
     front: { src: "le-cha-devanture.webp", alt: leCha.frontAlt, credit: "Devanture fournie à SPAWT" },
-    reviewer: "Un membre de la Bande", title: "Touriste", score: 4,
+    reviewer: leCha.author, title: leCha.stage, score: 4,
     highlights: [{icon: "plats", label: "Goût original"}, {icon: "etablissement", label: "Déco appréciée"}],
     comment: leCha.quote, sourceLabel: "Témoignage confié à SPAWT", ratings: leCha.ratings,
     reactions: ["C’était quoi, les petites bouchées à partager ?", "Je note l’adresse pour la déco."],
