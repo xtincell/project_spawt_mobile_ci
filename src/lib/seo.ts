@@ -1,4 +1,5 @@
 import { communityPlaces } from "./community-places";
+import { RESTAURATEURS_PATH } from "./config";
 
 export const origin = "https://spawt.online";
 export const downloadPath = "/downloads/spawt-latest.apk";
@@ -23,8 +24,14 @@ const places: PageMeta[] = communityPlaces.map(place => ({
   description: place.name + " à Abidjan. " + place.specialty + ". " + place.address + ". Découvre l’avis, les photos et la fiche du lieu sur SPAWT.",
   image: place.slug, alt: place.slug === "dipndip" ? place.front.alt : place.meal.alt,
 }));
+const restaurateurs: PageMeta = {
+  path: RESTAURATEURS_PATH,
+  title: "SPAWT Pro · L’espace des restaurateurs d’Abidjan | SPAWT",
+  description: "Fais vivre ton établissement, écoute les spawters et améliore l’expérience avec SPAWT Pro. Connecte-toi à ton espace ou écris à l’équipe.",
+};
 export const publicPages: PageMeta[] = [
   home,
+  restaurateurs,
   { path: "/carte", title: "Carte des tables et maquis d’Abidjan | SPAWT", description: "Explore la carte des adresses à Abidjan et retrouve les lieux partagés par la Bande." },
   ...places,
   ...legalPages.map(([path, name, description]) => ({ path, title: name + " | SPAWT", description })),

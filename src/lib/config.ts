@@ -14,8 +14,14 @@ export const PLAYSTORE_URL = env.VITE_PLAYSTORE_URL || undefined;
 /** Quiz du Palais (site sœur, déjà en ligne). */
 export const QUIZ_URL = env.VITE_QUIZ_URL || "https://quiz.spawt.online";
 
-/** Espace des établissements (site sœur). */
+/** Espace des établissements (site sœur) : sa page d'entrée est la connexion. */
 export const PRO_URL = "https://pro.spawt.online";
+
+/** Page de la vitrine qui présente SPAWT Pro aux gérants de lieux. */
+export const RESTAURATEURS_PATH = "/restaurateurs";
+
+/** Panneau d'administration de l'équipe SPAWT (accès réservé). */
+export const ADMIN_URL = "https://admin.spawt.online";
 
 /** Compte Instagram de la marque. */
 export const INSTAGRAM_URL = "https://instagram.com/spawt.ci";

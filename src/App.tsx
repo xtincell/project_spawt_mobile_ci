@@ -1,6 +1,7 @@
 // Table de routage de la vitrine SPAWT.
 //
-// Une seule vraie page (`/`) plus les pages légales. Ces dernières ne sont
+// La page d'accueil (`/`), la page des restaurateurs (`/restaurateurs`, qui
+// mène à SPAWT Pro) et les pages légales. Ces dernières ne sont
 // pas décoratives : Apple et Google exigent une URL de politique de
 // confidentialité ET un chemin de suppression de compte pour accepter une
 // fiche sur les stores. Les retirer de la vitrine reviendrait à bloquer la
@@ -26,6 +27,8 @@ import { PublicBrandProvider } from "./lib/public-brand";
 import DirectionA from "./pages/proposals/DirectionA";
 import DirectionB from "./pages/proposals/DirectionB";
 import Accueil, { AccueilHeader } from "./pages/Accueil";
+import Restaurateurs from "./pages/Restaurateurs";
+import { RESTAURATEURS_PATH } from "./lib/config";
 import DirectionC, { ShowcaseHeader } from "./pages/proposals/DirectionC";
 
 export default function App() {
@@ -35,6 +38,7 @@ export default function App() {
       <Routes>
         <Route element={<Layout header={<AccueilHeader />} className="accueil-layout" />}>
           <Route path="/" element={<Accueil />} />
+          <Route path={RESTAURATEURS_PATH} element={<Restaurateurs />} />
           <Route path="/ouvrir/avis/le-cha-alexandre" element={<LeChaReview reader />} />
           <Route path="/trouvailles/:slug" element={<LeChaReview reader />} />
         </Route>
