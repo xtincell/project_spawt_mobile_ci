@@ -73,16 +73,7 @@ function parseEditorial(input: unknown) {
 
 export function parsePractical(input: unknown) {
   const r = record(input);
-  const email = text(r.contact_email);
-  const links = (value: unknown) => list(value).flatMap(item => {
-    const obj = record(item), url = webUrl(obj.url), label = text(obj.label);
-    return url && label ? [{ url, label, date: dated(obj.checked_on), fields: strings(obj.fields) }] : [];
-  });
-  const maps = webUrl(r.google_maps_url);
-  return { website: webUrl(r.website_url), maps: maps && /^https:\/\/(?:maps\.app\.goo\.gl\/|maps\.google\.com\/|(?:www\.)?google\.com\/maps(?:\/|\?|$)|goo\.gl\/maps\/)/.test(maps) ? maps : null,
-    email: /^[^\s@?#]+@[^\s@?#]+\.[^\s@?#]+$/.test(email) ? email : null,
-    description: text(r.official_description), socials: links(r.social_links), services: strings(r.services),
-    payments: strings(r.payment_methods), sources: links(r.sources) };
+  return { description: text(r.official_description), services: strings(r.services), payments: strings(r.payment_methods) };
 }
 
 export function parseReviewStats(input: unknown) {
@@ -100,7 +91,26 @@ export function parseMenu(input: unknown, place: string) {
   return list(input).flatMap(item => {
     const row = record(item), name = text(row.name);
     if (row.place_id !== place || row.is_published !== true || !name || !text(row.id)) return [];
-    return [{ id: text(row.id), name, price: money(row.price_xof), source: webUrl(row.source_url), date: dated(row.observed_on) }];
+    const options = list(row.price_options).flatMap(raw => {
+      const option = record(raw), label = text(option.label), price = money(option.price_xof);
+      return label && price !== null ? [{ label, price }] : [];
+    });
+    const legacyBrunch = webUrl(row.source_url)?.endsWith('/brunch-menu/');
+    return [{ id: text(row.id), name, description: text(row.description), accompaniments: strings(row.accompaniments),
+      price: money(row.price_xof), options, menu: text(row.menu_label) || (legacyBrunch ? 'Brunch' : 'À la carte'),
+      section: text(row.menu_section), position: typeof row.menu_position === 'number' ? row.menu_position : Infinity,
+      sourceLabel: text(row.source_label), date: dated(row.observed_on) }];
+  });
+}
+
+export function parsePlaceReviews(input: unknown, place: string) {
+  const score = (value: unknown) => typeof value === 'number' && value >= 1 && value <= 5 ? value : null;
+  return list(input).flatMap(item => {
+    const r = record(item);
+    if (r.place_id !== place || !text(r.id) || typeof r.is_seed !== 'boolean') return [];
+    return [{ id: text(r.id), author: text(r.display_name) || (r.is_seed ? 'Fondateur' : 'Membre de la Bande'), founder: r.is_seed,
+      comment: text(r.texte_avis), total: score(r.note_globale) ?? score(r.note_etoiles),
+      ratings: [{label:'Cuisine',value:score(r.note_cuisine)}, {label:'Cadre',value:score(r.note_cadre)}, {label:'Service',value:score(r.note_service)}] }];
   });
 }
 
@@ -108,11 +118,11 @@ async function read(table: string, query: Record<string, string>, signal: AbortS
   const res = await fetch(`${backend.url}/rest/v1/${table}?${new URLSearchParams(query)}`, {
     signal, credentials: 'omit', cache: 'no-store', headers: { apikey: backend.anonKey, Authorization: `Bearer ${backend.anonKey}` },
   });
-  if (res.status === 404 && (table === 'public_place_practical' || table === 'public_place_review_stats')) {
+  if (!res.ok) {
     const error = await res.json().catch(() => null);
-    if (error?.code === 'PGRST205') return [];
+    if (res.status === 404 && error?.code === 'PGRST205' && ['public_place_practical','public_place_review_stats','public_place_menu_documents'].includes(table)) return [];
+    throw Object.assign(new Error('Informations indisponibles'), { code: error?.code });
   }
-  if (!res.ok) throw new Error('Informations indisponibles');
   const rows: unknown = await res.json();
   if (!Array.isArray(rows)) throw new Error('Réponse invalide');
   return rows;
@@ -135,7 +145,7 @@ export async function loadLinkedPlace(id: string, signal: AbortSignal) {
 }
 
 export async function loadPractical(id: string, signal: AbortSignal) {
-  const rows = await read('public_place_practical', { select: 'place_id,website_url,google_maps_url,contact_email,social_links,services,payment_methods,official_description,sources',
+  const rows = await read('public_place_practical', { select: 'place_id,services,payment_methods,official_description',
     place_id: 'eq.' + id, limit: '1' }, signal);
   return parsePractical(rows.find(row => row?.place_id === id));
 }
@@ -147,6 +157,35 @@ export async function loadReviewStats(id: string, signal: AbortSignal) {
 }
 
 export async function loadPlaceMenu(id: string, signal: AbortSignal) {
-  return parseMenu(await read('public_menu_items', { select: 'id,name,place_id,price_xof,source_url,observed_on,is_published',
-    place_id: 'eq.' + id, is_published: 'eq.true', order: 'name,id' }, signal), id);
+  const columns = 'id,name,place_id,description,accompaniments,price_xof,observed_on,is_published';
+  const query = { place_id: 'eq.' + id, is_published: 'eq.true', order: 'name,id' };
+  try {
+    return parseMenu(await read('public_menu_items', { ...query, select: columns + ',menu_label,menu_section,menu_position,price_options,source_label' }, signal), id);
+  } catch (error) {
+    if (!['42703', 'PGRST204'].includes((error as {code?:string}).code || '')) throw error;
+    return parseMenu(await read('public_menu_items', { ...query, select: columns + ',source_url' }, signal), id);
+  }
+}
+
+export async function loadPlaceReviews(id: string, signal: AbortSignal) {
+  return parsePlaceReviews(await read('public_reviews', { select:'id,place_id,display_name,is_seed,texte_avis,note_etoiles,note_globale,note_cuisine,note_cadre,note_service',
+    place_id: 'eq.' + id, order: 'is_seed.asc,created_at.desc,id.asc', limit: '1000' }, signal), id);
+}
+
+export function parseMenuDocuments(input: unknown, place: string) {
+  return list(input).flatMap(item => {
+    const row = record(item), id = text(row.id);
+    if (row.place_id !== place || !/^[a-f\d-]+$/i.test(id) || (row.kind !== 'image' && row.kind !== 'pdf')) return [];
+    const prefix = backend.url + '/storage/v1/object/public/menu-pages/' + place + '/' + id + '/';
+    const pages = list(row.pages).flatMap(raw => {
+      const page = record(raw), url = webUrl(page.image_url);
+      return url?.startsWith(prefix) && /\.(?:jpe?g|png|webp)$/i.test(new URL(url).pathname) ? [{url,label:text(page.label)}] : [];
+    });
+    return pages.length ? [{ id, title:text(row.title) || 'Menu', pages, date:dated(row.observed_on), sourceLabel:text(row.source_label) }] : [];
+  });
+}
+
+export async function loadMenuDocuments(id: string, signal: AbortSignal) {
+  return parseMenuDocuments(await read('public_place_menu_documents', { select:'id,place_id,title,kind,pages,observed_on,source_label',
+    place_id:'eq.' + id, order:'title,id' }, signal), id);
 }

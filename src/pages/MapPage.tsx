@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router';
 import type { Map as CityMap, Marker } from 'maplibre-gl';
 import { loadPublicPlaces, type PublicPlace } from '../lib/public-places';
 import { PublicPlaceSheet } from '../components/PublicPlaceSheet';
+import { FlatPlaceMap } from '../components/FlatPlaceMap';
 import { loadLinkedPlace } from '../lib/place-details';
 const uuid = /^[a-f\d]{8}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{4}-[a-f\d]{12}$/i;
 type Lookup = { id: string; result: Awaited<ReturnType<typeof loadLinkedPlace>>; failed?: boolean };
@@ -18,6 +19,7 @@ export default function MapPage() {
   const requestedPlace = linkedId ?? param;
   const requestedQuery = searchParams.get('q') || '';
   const container = useRef<HTMLDivElement>(null);
+  const mapRegion = useRef<HTMLElement>(null);
   const [map, setMap] = useState<{ instance: CityMap; Marker: typeof Marker } | null>(null);
   const detail = useRef<HTMLElement>(null);
   const search = useRef<HTMLInputElement>(null);
@@ -95,12 +97,15 @@ export default function MapPage() {
   }, [active]);
   useEffect(() => {
     if (!map) return;
-    const markers = filtered.filter(p => p.lat !== null && p.lng !== null).map(p => {
+    const visible = active && !filtered.some(p => p.id === active.id) ? [...filtered,active] : filtered;
+    const markers = visible.filter(p => p.lat !== null && p.lng !== null).map(p => {
       const button = document.createElement('button'); button.type = 'button'; button.className = `spot-pin${selected === p.id ? ' spot-pin--active' : ''}`; button.setAttribute('aria-label', p.name); button.textContent = '●'; button.onclick = () => select(p, button);
+      button.dataset.mapPlace = p.id;
+      button.setAttribute('aria-pressed', String(selected === p.id));
       return new map.Marker({element: button}).setLngLat([p.lng!,p.lat!]).addTo(map.instance);
     });
     return () => markers.forEach(m => m.remove());
-  }, [map, filtered, selected]);
+  }, [map, filtered, selected, active]);
   function select(p: PublicPlace, button: HTMLButtonElement) {
     opener.current = button;
     if (selected === p.id) {
@@ -118,7 +123,13 @@ export default function MapPage() {
     reveal(target ?? search.current, 'center');
     opener.current = null;
   }
-  const sheet = active && <PublicPlaceSheet key={active.id} place={active} detailRef={detail} onClose={closeDetail}
+  function locate() {
+    if (!active || !mapRegion.current) return;
+    if (map && active.lng != null && active.lat != null) map.instance.flyTo({ center:[active.lng,active.lat], zoom:15, essential:false });
+    const pin = Array.from(mapRegion.current.querySelectorAll<HTMLButtonElement>('[data-map-place]')).find(el => el.dataset.mapPlace === active.id && el.offsetWidth > 0);
+    reveal(pin || mapRegion.current, 'center');
+  }
+  const sheet = active && <PublicPlaceSheet key={active.id} place={active} detailRef={detail} onClose={closeDetail} onLocate={locate}
     contactInfo={fromLink ? linked?.result?.contact : undefined} contactPending={fromLink && !linked} />;
   return <main className="spot-explorer container">
     <header className="spot-explorer__heading"><p className="eyebrow">ABIDJAN · LES SPOTS</p><h1>Une adresse, un point sur la carte.</h1><p>Explorez les adresses actuellement publiées dans SPAWT. Sélectionnez une carte ou un repère pour voir la fiche. Les positions sont celles renseignées par SPAWT ; confirmez votre destination auprès du lieu.</p></header>
@@ -129,7 +140,7 @@ export default function MapPage() {
     {loading && <p role="status">Chargement des adresses…</p>}
     {error && <p role="alert">Les adresses sont indisponibles. <button onClick={()=>setAttempt(a=>a+1)}>Réessayer</button></p>}
     {missingLinkedPlace && <p role="status">Ce lieu n’est pas disponible dans les adresses publiées. Tu peux explorer les autres spots ci-dessous.</p>}
-    <div className={`spot-explorer__grid${mapUnavailable ? " spot-explorer__grid--list" : ""}`}><section aria-label="Carte des spots" className={`spot-map${mapUnavailable ? " spot-map--unavailable" : ""}`}><div ref={container} className="spot-map__canvas"/>{mapError && <p className="spot-map__notice">{mapUnavailable ? "Ce navigateur ne permet pas d’afficher la carte interactive. Retrouvez toutes les adresses dans les fiches ci-dessous." : "Le fond de carte est momentanément indisponible. Les fiches restent accessibles."}</p>}</section>
+    <div className={`spot-explorer__grid${mapUnavailable ? " spot-explorer__grid--list" : ""}`}><section ref={mapRegion} tabIndex={-1} aria-label="Carte des spots" className={`spot-map${!map || mapError ? " spot-map--flat" : ""}`}><div ref={container} className="spot-map__canvas"/>{(!map || mapError) && <FlatPlaceMap place={active} onOpen={() => reveal(detail.current, 'start')} />}</section>
     <section className="spot-list" aria-label="Liste des spots"><p aria-live="polite">{filtered.length} adresse{filtered.length !== 1 ? 's' : ''} · {filtered.filter(p => p.lat !== null && p.lng !== null).length} sur la carte</p>{!loading && !error && filtered.length === 0 && <p>Aucune adresse pour cette recherche.</p>}{filtered.map(p=><button key={p.id} data-spot-id={p.id} className={`spot-card${selected===p.id?' spot-card--active':''}`} aria-pressed={selected===p.id} onClick={event=>select(p, event.currentTarget)}><strong>{p.name}</strong><span>{p.neighborhood || p.city}</span>{p.cuisine.length>0 && <small>{p.cuisine.join(' · ')}</small>}</button>)}</section></div>
     {!linkedId && sheet}
   </main>;

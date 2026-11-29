@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import type { CommunityPlace } from "../lib/community-places";
+import { ReviewAvatar as Avatar, ReviewMember, ReviewRatings } from './ReviewIdentity';
 
 const media = "/brand/editorial/";
 const icons = "/brand/accueil/";
@@ -11,15 +12,8 @@ const mokaNames: Record<string, string> = {
   coupdecoeur: "Moka coup de cœur", recommande: "Moka recommande",
 };
 
-function Avatar({ variant }: { variant: string }) {
-  return <span className="lecha-avatar"><img src={icons + "avatar-moka-" + variant + ".webp"} alt="" width={42} height={42} /></span>;
-}
-
 function Member({ place }: { place: CommunityPlace }) {
-  return <div className="lecha-author"><Avatar variant={portraits[place.slug][0]} />
-    <span><strong>{place.reviewer}</strong><small>{place.title}</small></span>
-    <span className="lecha-score" aria-label={`Note : ${place.score} sur 5`}>{place.score}<small>/5</small></span>
-  </div>;
+  return <ReviewMember variant={portraits[place.slug][0]} name={place.reviewer} title={place.title} score={place.score} />;
 }
 
 export function PhotoCredit({ photo }: { photo: Pick<CommunityPlace["meal"], "credit" | "source"> }) {
@@ -73,8 +67,7 @@ export default function PlaceReviewCard({ place, reader, appHref, showApp }: {
           <header><span className="lecha-city">{place.name}</span><h3>Le commentaire</h3></header>
           <Member place={place} />
           {place.sourceUrl ? <p className="lecha-quote">{place.comment}</p> : <blockquote>« {place.comment} »</blockquote>}
-          {place.ratings && <dl className="lecha-ratings">{place.ratings.map(({ label, value }) =>
-            <div key={label}><dt>{label}</dt><dd>{value.toLocaleString("fr-FR")}<span>/5</span></dd></div>)}</dl>}
+          {place.ratings && <ReviewRatings ratings={place.ratings} />}
           <small className="lecha-source">{place.sourceUrl ? <a href={place.sourceUrl} target="_blank" rel="noreferrer">{place.sourceLabel}</a> : place.sourceLabel}</small>
           <div className="lecha-reactions"><h4>Les réactions de Moka</h4>
             <ul>{place.reactions.map((reaction, i) => {
