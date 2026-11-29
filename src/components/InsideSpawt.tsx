@@ -4,38 +4,38 @@ const art = "/brand/accueil/";
 const steps = [
   {
     action: "Accueil", title: "Où manger à Abidjan ?",
-    detail: "Feuillette les idées du jour ou choisis un contexte, du repas rapide à la sortie en duo.",
-    screen: "app-accueil-56.webp", alt: "Accueil de SPAWT avec les cinq contextes de découverte et les suggestions du jour.", icon: "etablissement",
+    detail: "Feuillette les suggestions du jour ou choisis un mode, du repas rapide à la sortie en duo.",
+    screen: "app-accueil-59.webp", alt: "Accueil de SPAWT : cinq modes de découverte et la première des trois suggestions du jour.", icon: "etablissement",
   },
   {
     action: "Carte", title: "Une adresse près de toi.",
     detail: "Parcours la carte d’Abidjan et touche un repère pour découvrir le spawt.",
-    screen: "app-carte-explorer.webp", alt: "Carte des adresses d’Abidjan dans SPAWT.", icon: "etablissement",
+    screen: "app-carte-59.webp", alt: "Carte des adresses d’Abidjan dans SPAWT, avec un repère touché et le nom du lieu.", icon: "etablissement",
   },
   {
     action: "Fiche", title: "Fais connaissance avec le lieu.",
-    detail: "Retrouve l’adresse, le budget par personne et la note de La Bande. Touche le nombre de spawters pour lire leurs avis.",
-    screen: "app-fiche-49.webp", alt: "Fiche d’un spawt avec son identité et les rubriques de l’établissement.", icon: "commenter",
+    detail: "Retrouve le quartier, les horaires, le temps de trajet et le budget par personne. Les onglets mènent aux avis, au menu et aux photos.",
+    screen: "app-fiche-59.webp", alt: "Fiche d’un spawt, Sam’s : budget par personne, quartier, horaires et temps de trajet à pied.", icon: "commenter",
   },
   {
-    action: "Avis", title: "Le burger d’Alexandre, en détail.",
-    detail: "Ouvre son avis pour voir la photo de son assiette et les notes qu’il donne à la cuisine, au cadre et au service.",
-    screen: "app-avis-49.webp", alt: "Avis d’Alexandre sur Le Cha avec sa photo du burger coupé et ses trois notes.", icon: "commenter",
+    action: "Avis", title: "L’avis d’Alexandre, en détail.",
+    detail: "Dans l’onglet Avis de Le Cha, lis ce qu’il a goûté, regarde la photo de son assiette et ses notes pour la cuisine, le cadre et le service.",
+    screen: "app-avis-59.webp", alt: "Avis d’Alexandre sur Le Cha dans SPAWT, avec sa photo et ses trois notes : cuisine, cadre et service.", icon: "commenter",
   },
   {
     action: "Menu", title: "Repère le plat qui te tente.",
-    detail: "Parcours les plats par catégorie et retrouve le prix de chacun. Les infos du menu indiquent la date du relevé.",
-    screen: "app-menu-49.webp", alt: "Menu dans SPAWT avec les plats classés par catégorie et leurs prix en F CFA.", icon: "menu",
+    detail: "Parcours les plats par catégorie, du salé aux boissons, et retrouve le prix de chacun. Une recherche t’aide à trouver un plat précis.",
+    screen: "app-menu-59.webp", alt: "Menu de Le Cha dans SPAWT : catégories Salé, Sucré et Boissons, et plats avec leurs prix en F CFA.", icon: "menu",
   },
   {
-    action: "Sélections", title: "Une table pour un tête-à-tête.",
-    detail: "Dans l’aperçu de Le Cha, ouvre « Rendez-vous d’Orient » pour découvrir les autres adresses de la sélection de novembre.",
-    screen: "app-selection-49.webp", alt: "Distinction de Le Cha et sélection de novembre dans SPAWT.", icon: "hospitalite",
+    action: "Sélections", title: "Un carnet, puis ses adresses.",
+    detail: "Dans le mode Sélections, choisis un carnet, comme « Premiers pas côté ivoirien », pour découvrir les adresses qu’il réunit.",
+    screen: "app-selection-59.webp", alt: "Mode Sélections de SPAWT avec les carnets « Premiers pas côté ivoirien » et « Trois pistes à goûter ».", icon: "hospitalite",
   },
   {
     action: "Envies", title: "Garde l’adresse et le plat.",
-    detail: "Enregistre un spawt pour ta prochaine sortie. Tu peux aussi garder un plat dans tes favoris.",
-    screen: "app-envies-enregistrees.webp", alt: "Mes envies dans SPAWT avec un lieu enregistré et un plat en favoris.", icon: "plats",
+    detail: "Enregistre les lieux où tu veux aller. Tu peux aussi garder un plat de leur carte.",
+    screen: "app-envies-59.webp", alt: "Écran Mes envies de SPAWT avant le premier enregistrement : Moka invite à chercher un lieu ou un plat.", icon: "plats",
   },
 ] as const;
 
@@ -57,7 +57,7 @@ export function InsideSpawt() {
       </div>
       <figure className="inside-stage" id="apercu-app" data-step={selected}>
         <div className="inside-phone">
-          <img key={step.screen} src={art + step.screen} loading="lazy" decoding="async" width="780" height="1688" alt={step.alt} />
+          <img key={step.screen} src={art + step.screen} loading="lazy" decoding="async" width="786" height="1747" alt={step.alt} />
         </div>
         <figcaption aria-live="polite" aria-atomic="true"><strong>{step.title}</strong><span>{step.detail}</span></figcaption>
       </figure>
