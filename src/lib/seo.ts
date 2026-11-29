@@ -26,8 +26,8 @@ const places: PageMeta[] = communityPlaces.map(place => ({
 }));
 const restaurateurs: PageMeta = {
   path: RESTAURATEURS_PATH,
-  title: "SPAWT Pro · L’espace des restaurateurs d’Abidjan | SPAWT",
-  description: "Fais vivre ton établissement, écoute les spawters et améliore l’expérience avec SPAWT Pro. Connecte-toi à ton espace ou écris à l’équipe.",
+  title: "Restaurateurs · Ton établissement dans SPAWT, à Abidjan | SPAWT",
+  description: "Carte, fiche, menu et avis : ce que les spawters trouvent de ton établissement dans SPAWT. Connecte-toi à ton espace ou écris à l’équipe.",
 };
 export const publicPages: PageMeta[] = [
   home,

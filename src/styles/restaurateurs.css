@@ -80,7 +80,7 @@
 }
 .pro-hero-moka img { display: block; width: 60%; height: auto; margin-bottom: 8%; }
 
-/* ── Ce que l'espace contient ────────────────────── */
+/* ── Ce que SPAWT montre d'un lieu ───────────────── */
 .pro-space {
   display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
   align-items: start; gap: clamp(2rem, 5vw, 7rem);
@@ -91,24 +91,19 @@
   max-width: 36ch; margin: 1.5rem 0 0;
   font: 400 clamp(1rem, 1.17vw, 1.22rem)/1.65 var(--font-body);
 }
-.pro-space-head > .pro-demo:not(.pro-kicker) {
-  margin-top: 1.75rem; padding-left: 1.1rem; border-left: 2px solid var(--or);
-  font-size: clamp(.92rem, 1.02vw, 1.05rem); line-height: 1.6;
-}
-.pro-demo strong { display: block; font-weight: 700; }
-.pro-possibilities { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-strong); }
-.pro-possibilities li {
+.pro-reperes { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-strong); }
+.pro-reperes li {
   display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center;
   gap: clamp(1rem, 1.6vw, 1.6rem); padding: clamp(1.1rem, 1.6vw, 1.5rem) 0;
   border-bottom: 1px solid var(--line-strong);
 }
-.pro-possibilities img {
+.pro-reperes img {
   display: block; width: clamp(3.5rem, 4.6vw, 4.75rem); height: auto; aspect-ratio: 1;
   border-radius: 50%; background: var(--creme-sable);
 }
-.pro-possibilities p { margin: .3rem 0 0; font: 400 clamp(.95rem, 1.1vw, 1.08rem)/1.55 var(--font-body); }
+.pro-reperes p { margin: .3rem 0 0; font: 400 clamp(.95rem, 1.1vw, 1.08rem)/1.55 var(--font-body); }
 
-/* ── La fiche, vue de l'app ──────────────────────── */
+/* ── Revendiquer sa fiche ────────────────────────── */
 .pro-fiche {
   grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: end;
   padding: var(--pro-bloc) var(--pro-gutter) 0;
@@ -162,7 +157,7 @@
   .pro-hero { gap: 1.5rem; }
   .pro-space { gap: 2rem; }
   .pro-space-head > p:not(.pro-kicker), .pro-fiche-copy > p:not(.pro-kicker) { max-width: 50ch; }
-  .pro-possibilities li { align-items: start; }
+  .pro-reperes li { align-items: start; }
   .pro-fiche { gap: 0; }
   .pro-fiche-copy { padding-bottom: 2rem; }
   .pro-phone { height: 21rem; }

@@ -1,11 +1,12 @@
 // Page /restaurateurs et groupe « Accès » du pied de page.
 //
 // Deux familles de vérifications, comme pour la landing :
-//  1. le chemin promis existe : un bouton principal vers la connexion SPAWT
-//     Pro, un moyen de contact, les trois accès du pied de page ;
+//  1. le chemin promis existe : un bouton principal vers la connexion de
+//     l'espace restaurateur, un moyen de contact, les trois accès du pied de
+//     page ;
 //  2. des verrous sur ce que la page ne doit PAS dire : ni tarif, ni chiffre,
-//     ni promesse au-delà de ce que SPAWT Pro annonce lui-même. SPAWT Pro se
-//     présente comme une démonstration : la page doit continuer à le dire.
+//     ni description des fonctions de l'espace restaurateur, que personne n'a
+//     encore vérifiées. La page reste générale tant que ce n'est pas fait.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { Link, MemoryRouter, Route, Routes } from "react-router";
@@ -28,26 +29,23 @@ describe("Page restaurateurs — contenu", () => {
     expect(connexion).toHaveAttribute("rel", "noreferrer");
   });
 
-  it("décrit les cinq usages que SPAWT Pro annonce", () => {
+  it("dit ce que les spawters trouvent d’un lieu, avec les mots de l’accueil", () => {
     renderPage();
-    const usages = within(screen.getByRole("region", { name: /écouter, puis\s*faire évoluer/i }));
-    expect(usages.getAllByRole("listitem")).toHaveLength(5);
-    for (const titre of [/ta fiche et ton menu/i, /les retours des spawters/i, /^les palais$/i, /programmes et promos/i, /ton plan d’amélioration/i]) {
-      expect(usages.getByRole("heading", { level: 3, name: titre })).toBeInTheDocument();
+    const lieu = within(screen.getByRole("region", { name: /ton lieu,\s*dans SPAWT/i }));
+    expect(lieu.getByText(/l’app pour choisir où manger à Abidjan/i)).toBeInTheDocument();
+    expect(lieu.getAllByRole("listitem")).toHaveLength(5);
+    for (const titre of [/un repère sur la carte/i, /une fiche pour faire connaissance/i, /le menu, plat par plat/i, /des avis vécus à table/i, /une place dans leurs envies/i]) {
+      expect(lieu.getByRole("heading", { level: 3, name: titre })).toBeInTheDocument();
     }
   });
 
-  it("dit que l’espace est aujourd’hui une démonstration, sans publication dans l’app", () => {
+  it("invite à revendiquer sa fiche, montre la fiche de l’app et renvoie vers ses écrans", () => {
     renderPage();
-    expect(screen.getByText(/aujourd’hui, une démonstration/i)).toBeInTheDocument();
-    expect(screen.getByText(/un établissement fictif/i)).toBeInTheDocument();
-    expect(screen.getByText(/n’apparaît pas dans l’app/i)).toBeInTheDocument();
-  });
-
-  it("montre la fiche telle que les spawters la voient et renvoie vers les écrans de l’app", () => {
-    renderPage();
-    expect(screen.getByRole("img", { name: /fiche d’un spawt/i })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /voir les écrans de l’app/i })).toHaveAttribute("href", "/#dans-spawt");
+    const fiche = within(screen.getByRole("region", { name: /revendique\s*ta fiche/i }));
+    expect(fiche.getByText(/peuvent revendiquer la fiche de leur lieu/i)).toBeInTheDocument();
+    expect(fiche.getByText(/sans pression sur les spawters/i)).toBeInTheDocument();
+    expect(fiche.getByRole("img", { name: /fiche d’un spawt/i })).toBeInTheDocument();
+    expect(fiche.getByRole("link", { name: /voir les écrans de l’app/i })).toHaveAttribute("href", "/#dans-spawt");
   });
 
   it("propose la connexion et le contact par email dans le bloc d’accès", () => {
@@ -67,6 +65,14 @@ describe("Page restaurateurs — verrous de non-régression", () => {
     expect(texte).not.toMatch(/FCFA|F CFA|XOF|€|%/);
     expect(texte).not.toMatch(/\d/);
     expect(texte).not.toMatch(/gratuit|offert|abonnement|tarif/i);
+  });
+
+  // L'espace restaurateur n'a pas été vérifié : la page n'en décrit aucune
+  // fonction, et ne reprend pas ses contenus de démonstration.
+  it("ne décrit aucune fonction de l’espace restaurateur", () => {
+    const { container } = renderPage();
+    const texte = container.textContent ?? "";
+    expect(texte).not.toMatch(/démonstration|fictif|Le Jardin|programme|promo|plan d’amélioration|statistique|tableau de bord/i);
   });
 
   it("ne pointe vers aucune route interne qui n’existe pas", () => {
@@ -130,7 +136,8 @@ describe("Page restaurateurs — référencement", () => {
     const meta = pageMeta(RESTAURATEURS_PATH);
     expect(meta.path).toBe("/restaurateurs");
     expect(meta.noindex).toBeUndefined();
-    expect(meta.title).toMatch(/SPAWT Pro/);
+    expect(meta.title).toMatch(/restaurateurs/i);
+    expect(meta.description).not.toMatch(/SPAWT Pro/);
     expect(pageMeta(RESTAURATEURS_PATH + "/")).toBe(meta);
     expect(publicPages.filter((page) => page.path === RESTAURATEURS_PATH)).toHaveLength(1);
   });

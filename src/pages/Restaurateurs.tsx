@@ -1,15 +1,16 @@
-// /restaurateurs — porte d'entrée des gérants de lieux vers SPAWT Pro.
+// /restaurateurs — porte d'entrée des gérants de lieux.
 //
-// Tout ce que la page affirme vient de deux sources, et d'elles seules :
-//  1. ce que SPAWT Pro dit de lui-même (pro.spawt.online : sa page de
-//     connexion, sa description, son « À propos de cette démo ») ;
-//  2. ce que la vitrine affirme déjà (bloc « Dans l'app », CGU § 6).
+// La page reste GÉNÉRALE : elle dit ce que SPAWT montre d'un lieu aux
+// spawters, et mène à la connexion de l'espace restaurateur. Elle ne décrit
+// aucune fonction de cet espace (pro.spawt.online) : ce contenu sera écrit
+// quand l'espace aura été vérifié.
+//
+// Tout ce qu'elle affirme vient de ce que la vitrine affirme déjà :
+//  - le bloc « Dans l'app » de l'accueil (carte, fiche, menu, avis, envies) ;
+//  - les CGU, article 6 (revendiquer sa fiche, répondre aux avis) ;
+//  - l'accroche affichée sur la page de connexion publique de l'espace.
 // Aucun tarif, aucun chiffre, aucun témoignage : les offres et leurs prix
-// vivent dans les CGV et dans l'espace Pro, pas ici.
-//
-// SPAWT Pro se présente aujourd'hui comme un espace de DÉMONSTRATION autour
-// d'un établissement fictif. La page le dit : un gérant qui se connecte ne
-// doit pas croire qu'il publie dans l'app.
+// vivent dans les CGV, pas ici.
 
 import { useEffect } from "react";
 import { Link, useNavigationType } from "react-router";
@@ -18,28 +19,28 @@ import { CONTACT_EMAIL, PRO_URL } from "../lib/config";
 import "../styles/restaurateurs.css";
 
 const art = "/brand/accueil/";
-const contact = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("SPAWT Pro · mon établissement")}`;
+const contact = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("SPAWT · mon établissement")}`;
 
-const possibilities = [
+const reperes = [
   {
-    moka: "avatar-moka-menu", title: "Ta fiche et ton menu",
-    text: "Tiens à jour les informations de ton lieu, tes plats et leurs prix, pour aider les spawters à choisir.",
+    moka: "avatar-moka-vadrouille", title: "Un repère sur la carte",
+    text: "Les spawters parcourent la carte d’Abidjan et touchent un repère pour découvrir un lieu.",
   },
   {
-    moka: "avatar-moka-curieux", title: "Les retours des spawters",
-    text: "Lis ce qu’ils ont vécu chez toi, les points appréciés et les pistes pour progresser. Puis réponds-leur.",
+    moka: "avatar-moka-curieux", title: "Une fiche pour faire connaissance",
+    text: "L’adresse, le budget par personne et la note de La Bande, réunis au même endroit.",
   },
   {
-    moka: "avatar-moka-cherche", title: "Les Palais",
-    text: "Explore les goûts associés à ton lieu et ce qui intéresse tes spawters.",
+    moka: "avatar-moka-menu", title: "Le menu, plat par plat",
+    text: "Les plats par catégorie, avec le prix de chacun et la date du relevé.",
   },
   {
-    moka: "avatar-moka-regale", title: "Programmes et promos",
-    text: "Un programme crée un rendez-vous. Une promo donne un petit coup de pouce.",
+    moka: "avatar-moka-regale", title: "Des avis vécus à table",
+    text: "Une photo de l’assiette, et des notes pour la cuisine, le cadre et le service.",
   },
   {
-    moka: "avatar-moka-recommande", title: "Ton plan d’amélioration",
-    text: "Les idées des spawters deviennent des améliorations concrètes pour ton lieu.",
+    moka: "avatar-moka-coupdecoeur", title: "Une place dans leurs envies",
+    text: "Un spawter peut enregistrer un lieu pour sa prochaine sortie, et garder un plat en favori.",
   },
 ] as const;
 
@@ -52,7 +53,7 @@ export default function Restaurateurs() {
   return <div className="pro" id="contenu-accueil" tabIndex={-1}>
     <section className="pro-hero" aria-labelledby="pro-titre">
       <div className="pro-hero-copy">
-        <p className="pro-kicker">SPAWT Pro · espace restaurateurs</p>
+        <p className="pro-kicker">Espace restaurateurs</p>
         <h1 id="pro-titre">Les bons moments<br />se cultivent<b>.</b></h1>
         <p className="pro-lead">Fais vivre ton lieu. Écoute ceux qui le vivent. Et donne-leur de nouvelles raisons de revenir.</p>
         <div className="pro-actions">
@@ -68,17 +69,14 @@ export default function Restaurateurs() {
       </div>
     </section>
 
-    <section className="pro-space" aria-labelledby="pro-espace-titre">
+    <section className="pro-space" aria-labelledby="pro-lieu-titre">
       <div className="pro-space-head">
-        <p className="pro-kicker">Dans ton espace</p>
-        <h2 id="pro-espace-titre">Écouter, puis<br />faire évoluer<b>.</b></h2>
-        <p>Une seule intention : une meilleure prochaine visite.</p>
-        <p className="pro-demo">
-          <strong>Aujourd’hui, une démonstration.</strong> Tu explores SPAWT Pro avec Le Jardin, un établissement fictif. Ce que tu y publies n’apparaît pas dans l’app.
-        </p>
+        <p className="pro-kicker">Pour ton établissement</p>
+        <h2 id="pro-lieu-titre">Ton lieu,<br />dans SPAWT<b>.</b></h2>
+        <p>SPAWT est l’app pour choisir où manger à Abidjan. Voici ce que les spawters y trouvent d’un lieu comme le tien.</p>
       </div>
-      <ul className="pro-possibilities">
-        {possibilities.map(item => <li key={item.title}>
+      <ul className="pro-reperes">
+        {reperes.map(item => <li key={item.title}>
           <img src={art + item.moka + ".webp"} width="126" height="126" loading="lazy" decoding="async" alt="" />
           <div><h3>{item.title}</h3><p>{item.text}</p></div>
         </li>)}
@@ -87,9 +85,9 @@ export default function Restaurateurs() {
 
     <section className="pro-fiche" aria-labelledby="pro-fiche-titre">
       <div className="pro-fiche-copy">
-        <p className="pro-kicker">Dans l’app</p>
-        <h2 id="pro-fiche-titre">Ta fiche,<br />côté spawter<b>.</b></h2>
-        <p>Dans SPAWT, les spawters retrouvent l’adresse d’un lieu, son budget par personne, son menu et la note de La Bande. Ils y lisent aussi les avis de ceux qui s’y sont attablés.</p>
+        <p className="pro-kicker">Côté gérant</p>
+        <h2 id="pro-fiche-titre">Revendique<br />ta fiche<b>.</b></h2>
+        <p>Les gérants d’établissements peuvent revendiquer la fiche de leur lieu : écris à l’équipe pour lancer la démarche. Répondre aux avis engage ton établissement, sans pression sur les spawters.</p>
         <Link className="pro-link" to="/#dans-spawt">
           Voir les écrans de l’app<img src={art + "suivant.png"} width="14" height="16" alt="" />
         </Link>
