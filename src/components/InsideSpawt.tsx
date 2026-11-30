@@ -35,7 +35,7 @@ const steps = [
   {
     action: "Envies", title: "Garde l’adresse et le plat.",
     detail: "Enregistre les lieux où tu veux aller. Tu peux aussi garder un plat de leur carte.",
-    screen: "app-envies-59.webp", alt: "Écran Mes envies de SPAWT avant le premier enregistrement : Moka invite à chercher un lieu ou un plat.", icon: "plats",
+    screen: "app-envies-59.webp", alt: "Écran Mes envies de SPAWT : le lieu Le Cha enregistré et un plat gardé en favori, avec son prix.", icon: "plats",
   },
 ] as const;
 
