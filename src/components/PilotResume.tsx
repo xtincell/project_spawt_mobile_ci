@@ -72,7 +72,13 @@ export function PilotResume({ journey, transferPanelRef }: {
     <div ref={transferPanelRef} />
     {device === "desktop" ? <PhoneTransfer entry={journey.entry} /> :
       device === "apple" ? <Link className="accueil-apk" to="/carte">Explorer la carte</Link> : <>
-    <p>Ouvre l’APK SPAWT dans <strong>Téléchargements</strong>, puis appuie sur <strong>Installer</strong>. Reviens ensuite dans cet onglet.</p>
+    {socialBrowser && <p className="pilot-install-social">Depuis {socialBrowser === "Instagram" ? "Instagram" : "Facebook"}, le téléchargement peut ne pas partir : ouvre le menu <strong>⋮</strong> et choisis <strong>Ouvrir dans le navigateur</strong>.</p>}
+    <ol className="pilot-install-steps">
+      <li>Quand Android affiche <strong>Téléchargement terminé</strong>, touche la notification. Sinon, ouvre l’appli <strong>Fichiers</strong>, puis <strong>Téléchargements</strong>.</li>
+      <li>Si Android bloque l’installation, touche <strong>Paramètres</strong>, active <strong>Autoriser cette source</strong>, puis reviens en arrière.</li>
+      <li>Touche de nouveau le fichier SPAWT, puis <strong>Installer</strong>. Reviens ensuite dans cet onglet.</li>
+    </ol>
+    <p className="pilot-install-note">Ces messages d’Android sont normaux pour une appli installée hors du Play Store. Garde Play Protect activé.</p>
     {receipt && receipt.expires > Date.now() ? <>
       <a className="accueil-apk" href={"https://spawt.online/reprendre/" + receipt.token} rel="noreferrer">Ouvrir SPAWT après installation</a>
       <div className="pilot-code-panel">
@@ -84,10 +90,7 @@ export function PilotResume({ journey, transferPanelRef }: {
       <p>Ton code est momentanément indisponible. Tu peux déjà utiliser SPAWT.</p>
       <button type="button" onClick={() => void journey.issue()}>Retrouver mon code</button>
     </div> : <p role="status">Préparation de ton code de reprise…</p>}
-    <details className="pilot-install-help"><summary>Le fichier ne s’ouvre pas ?</summary>
-      {socialBrowser && <p>Dans le menu {socialBrowser === "Instagram" ? "d’Instagram" : "de Facebook"}, choisis d’ouvrir cette page dans ton navigateur.</p>}
-      <p>Si Android te demande une autorisation, touche <strong>Paramètres</strong>, puis <strong>Autoriser cette source</strong> pour l’appli qui ouvre l’APK. Garde Play Protect activé.</p>
-    </details></>}
+    </>}
   </dialog>;
 }
 
