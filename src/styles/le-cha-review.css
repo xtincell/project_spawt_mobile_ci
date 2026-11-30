@@ -355,3 +355,46 @@
 .bande-review__photos { margin: 10px 0 0; }
 .bande-review__photos li { flex: 1 1 0; }
 .bande-review__photos img { width: 100%; height: 96px; }
+
+/* ---------- « La scène » (ordinateur, 1000 px et plus) ----------
+   Une trouvaille en vedette : la grande photo encadrée et sa carte, côte à côte ; à droite, la pile « À suivre »
+   des deux autres, en tirages penchés. Changer de lieu : la scène repart vers la pile (photo et carte ensemble),
+   la pile se réordonne, puis le lieu choisi en sort. */
+.lecha--scene .lecha-scene { display: grid; grid-template-columns: minmax(0, max-content) 216px; gap: var(--slide-gap); align-items: start; justify-content: space-between; margin-top: 24px; padding-bottom: 32px; }
+.lecha-stage { min-width: 0; transform-origin: 100% 50%; }
+.lecha-stage[data-phase="out"] { animation: lecha-scene-sort .3s cubic-bezier(.5,0,.75,.4) both; }
+.lecha-stage[data-phase="in"] { animation: lecha-scene-entre .5s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes lecha-scene-sort { to { opacity: 0; transform: translateX(48px) scale(.94) rotate(.6deg); } }
+@keyframes lecha-scene-entre { from { opacity: 0; transform: translateX(48px) scale(.94) rotate(.6deg); } }
+.lecha-deck { position: relative; min-width: 0; }
+.lecha-deck__titre { margin: 0 0 16px; color: var(--vert-chat-profond); font: 700 .75rem/1.2 var(--font-body); letter-spacing: var(--ls-kicker); text-transform: uppercase; }
+.lecha-deck ol { position: relative; height: calc(var(--card-h) - 40px); margin: 0; padding: 0; list-style: none; }
+.lecha-deck li { position: absolute; top: 0; left: 8px; width: 192px; transition: transform .6s cubic-bezier(.2,.8,.2,1), opacity .4s ease; }
+.lecha-deck li[data-rank="1"] { z-index: 3; transform: rotate(var(--deck-tilt, 3deg)); }
+.lecha-deck li[data-rank="2"] { z-index: 2; transform: translate(12px, 168px) rotate(calc(var(--deck-tilt, 3deg) * -1)) scale(.94); }
+.lecha-deck li[data-rank="0"] { z-index: 1; opacity: 0; pointer-events: none; transform: translate(-140px, 60px) scale(.8); }
+.lecha-deck button { box-sizing: border-box; display: grid; justify-items: center; gap: 4px; width: 100%; padding: 10px 10px 14px; border: 0; border-radius: 6px; background: var(--blanc-pur); color: var(--noir); box-shadow: 0 14px 28px rgba(31,77,57,.18), 0 2px 6px rgba(10,10,10,.1); text-align: center; font: inherit; cursor: pointer; transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s; }
+.lecha-deck button:hover { transform: translateY(-4px); box-shadow: 0 18px 34px rgba(31,77,57,.24), 0 2px 6px rgba(10,10,10,.12); }
+.lecha-deck button:focus-visible { outline: 3px solid var(--or); outline-offset: 3px; }
+.lecha-deck__photo { display: block; width: 100%; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 2px; background: var(--vert-chat-profond); }
+.lecha-deck__photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.lecha .lecha-deck__name { margin-top: 6px; color: var(--vert-chat-profond); font: 700 1.1rem/1.1 var(--font-display); }
+.lecha-deck small { color: var(--ink-soft); font: 700 .66rem/1.3 var(--font-body); letter-spacing: var(--ls-kicker); text-transform: uppercase; }
+/* De 1000 à 1199 px, la pile passe sous la scène, en rangée. */
+@media (max-width: 1199px) {
+  .lecha--scene .lecha-scene { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .lecha-deck { justify-self: stretch; }
+  .lecha-deck ol { display: flex; justify-content: center; gap: 24px; height: auto; }
+  .lecha-deck li { position: relative; left: 0; width: 150px; }
+  .lecha-deck li[data-rank="0"] { display: none; }
+  .lecha-deck li[data-rank="1"] { order: 1; }
+  .lecha-deck li[data-rank="2"] { order: 2; transform: rotate(calc(var(--deck-tilt, 3deg) * -1)); }
+  .lecha-deck__titre { text-align: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lecha-stage[data-phase] { animation: none; }
+  .lecha-deck li, .lecha-deck button { transition: none; }
+}
+/* Case en attente de la base : deux traits pâles, fixes (pas d’animation en boucle). */
+.bandeau-case.is-wait b, .bandeau-case.is-wait small { display: block; min-height: 0; height: 12px; width: 70%; border-radius: 6px; background: currentColor; opacity: .18; }
+.bandeau-case.is-wait small { width: 50%; height: 9px; }

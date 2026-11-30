@@ -23,13 +23,26 @@ function reviewLink(place: CommunityPlace) {
   return "intent://" + intent + ";package=com.upgraders.spawt;S.browser_fallback_url=" + fallback + ";end";
 }
 
-/** Horaires et niveau de prix lus dans la base ; la carte reste complète si la base ne répond pas. */
+/** Horaires et niveau de prix lus dans la base, gardés une fois lus : un lieu qui revient sur la scène
+    ne repasse jamais par « À toi de le dire » le temps d’une relecture. La carte reste complète si la base ne répond pas. */
+const factsCache = new Map<string, PlaceFacts>();
+const factsLoading = new Map<string, Promise<PlaceFacts>>();
+function readFacts(placeId: string) {
+  let pending = factsLoading.get(placeId);
+  if (!pending) {
+    pending = loadPlaceFacts(placeId, new AbortController().signal).then(facts => { factsCache.set(placeId, facts); return facts; });
+    pending.catch(() => factsLoading.delete(placeId));
+    factsLoading.set(placeId, pending);
+  }
+  return pending;
+}
 function usePlaceFacts(placeId: string) {
-  const [facts, setFacts] = useState<PlaceFacts | null>(null);
+  // `undefined` tant que la base n’a pas répondu ; `null` si elle ne répond pas.
+  const [facts, setFacts] = useState<PlaceFacts | null | undefined>(() => factsCache.get(placeId));
   useEffect(() => {
-    const control = new AbortController();
-    loadPlaceFacts(placeId, control.signal).then(setFacts, () => undefined);
-    return () => control.abort();
+    let alive = true;
+    readFacts(placeId).then(value => { if (alive) setFacts(value); }, () => { if (alive) setFacts(null); });
+    return () => { alive = false; };
   }, [placeId]);
   return facts;
 }
@@ -184,11 +197,106 @@ function TrouvaillesCarousel() {
   </section>;
 }
 
+/** Ordinateur large : la scène l’emporte sur le carrousel, qui reste pour les téléphones et les tablettes. */
+const sceneQuery = "(min-width: 1000px)";
+function useScene() {
+  const [wide, setWide] = useState(() => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia(sceneQuery).matches);
+  useEffect(() => {
+    if (typeof window.matchMedia !== "function") return;
+    const list = window.matchMedia(sceneQuery);
+    const change = () => setWide(list.matches);
+    change();
+    list.addEventListener?.("change", change);
+    return () => list.removeEventListener?.("change", change);
+  }, []);
+  return wide;
+}
+
+/** « La scène » : une trouvaille en vedette (la grande photo encadrée et sa carte), les deux autres en pile « À suivre ».
+    Changer de lieu fait repartir la photo et la carte ensemble vers la pile, d’un même mouvement, puis le lieu choisi
+    en sort ; la pile se réordonne en même temps. Mêmes commandes « 1 / 3 ‹ › » que partout, et chaque tirage de la pile
+    se touche. Sans animation si le visiteur l’a demandé. */
+function TrouvaillesScene() {
+  const total = communityPlaces.length;
+  const bandeau = useBandeau();
+  const visitor = useVisitor();
+  const [shown, setShown] = useState(0);
+  const [target, setTarget] = useState(0);
+  const [phase, setPhase] = useState<"idle" | "out" | "in">("idle");
+  const stage = useRef<HTMLDivElement>(null);
+  // Les trois lieux sont lus dès l’arrivée : celui qu’on choisit dans la pile entre sur scène complet.
+  useEffect(() => { communityPlaces.forEach(place => { readFacts(place.id).catch(() => undefined); }); }, []);
+  // Même hauteur de légende pour tous les lieux, mesurée hors scène : la carte garde son format d’un lieu à l’autre.
+  useEffect(() => {
+    const element = stage.current;
+    if (!element || typeof ResizeObserver === "undefined") return;
+    const grid = element.querySelector<HTMLElement>(".pola-head-grid");
+    if (!grid) return;
+    const measure = () => element.style.setProperty("--pola-head-h", grid.offsetHeight + "px");
+    const observer = new ResizeObserver(measure);
+    observer.observe(grid);
+    measure();
+    return () => observer.disconnect();
+  }, [shown, bandeau]);
+  function go(position: number) {
+    const next = Math.max(0, Math.min(total - 1, position));
+    if (next === target || phase !== "idle") return;
+    setTarget(next);
+    if (calmMotion()) { setShown(next); return; }
+    setPhase("out");
+  }
+  function settle(event: React.AnimationEvent<HTMLDivElement>) {
+    if (event.target !== event.currentTarget) return;
+    if (phase === "out") { setShown(target); setPhase("in"); }
+    else if (phase === "in") setPhase("idle");
+  }
+  const current = communityPlaces[shown];
+  return <section id="le-cha" className="lecha lecha--scene" data-cadre="tirage" data-bandeau={bandeau} aria-labelledby="lecha-heading">
+    <div className="lecha-section-head">
+      <h2 id="lecha-heading">Les trouvailles de la Bande<b>.</b></h2>
+      <div className="lecha-nav" role="group" aria-label="Changer de trouvaille">
+        <span className="lecha-count" aria-hidden="true"><b>{target + 1}</b> / {total}</span>
+        <button type="button" className="lecha-arrow" onClick={() => go(target - 1)} disabled={target === 0} aria-label="Trouvaille précédente">
+          {chevron("M14.5 6.5L9 12l5.5 5.5")}
+        </button>
+        <button type="button" className="lecha-arrow" onClick={() => go(target + 1)} disabled={target === total - 1} aria-label="Trouvaille suivante">
+          {chevron("M9.5 6.5L15 12l-5.5 5.5")}
+        </button>
+      </div>
+    </div>
+    <p className="lecha-status" role="status">{communityPlaces[target].name}, trouvaille {target + 1} sur {total}</p>
+    <div className="lecha-scene">
+      <div className="lecha-stage" ref={stage} data-phase={phase} onAnimationEnd={settle}
+        role="group" aria-roledescription="trouvaille" aria-label={`${shown + 1} sur ${total} : ${current.name}`}>
+        <PlacePanel key={current.id} place={current} reader={false} bandeau={bandeau} visitor={visitor} />
+      </div>
+      <div className="lecha-deck">
+        <p className="lecha-deck__titre" aria-hidden="true">À suivre</p>
+        <ol aria-label="Les autres trouvailles">
+          {communityPlaces.map((place, position) => {
+            // Rang dans la pile : 0 = sur la scène, 1 = devant, 2 = derrière. La pile suit le lieu demandé.
+            const rank = (position - target + total) % total;
+            return <li key={place.id} data-rank={rank} style={{ "--deck-tilt": (frameTilts[place.slug] ?? -1) * 2 + "deg" } as CSSProperties}>
+              <button type="button" onClick={() => go(position)} disabled={rank === 0} tabIndex={rank === 0 ? -1 : 0}
+                aria-label={`Voir ${place.name}, ${place.specialty}`}>
+                <span className="lecha-deck__photo"><img src={media + place.meal.src} alt="" loading="lazy" decoding="async" /></span>
+                <span className="lecha-deck__name">{place.name}</span>
+                <small>{place.specialty}</small>
+              </button>
+            </li>;
+          })}
+        </ol>
+      </div>
+    </div>
+  </section>;
+}
+
 export function LeChaReview({ reader = false }: { reader?: boolean }) {
   const { slug } = useParams();
   const bandeau = useBandeau();
   const visitor = useVisitor();
-  if (!reader) return <TrouvaillesCarousel />;
+  const scene = useScene();
+  if (!reader) return scene ? <TrouvaillesScene /> : <TrouvaillesCarousel />;
   const recognized = communityPlaces.find(p => p.slug === slug);
   if (slug && !recognized) return <section className="lecha"><h1>Adresse introuvable</h1><Link to="/#le-cha">Retrouver les trouvailles</Link></section>;
   const current = recognized ?? communityPlaces[0];

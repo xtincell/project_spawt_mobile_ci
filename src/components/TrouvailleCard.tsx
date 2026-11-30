@@ -45,11 +45,17 @@ function RouteCell({ place, visitor }: { place: CommunityPlace; visitor: Visitor
 
 /** Le bandeau pratique : un seul composant, trois cases égales, dans l’ordre « ouvert ? », « budget », « trajet ».
     Une donnée manquante devient une invitation ; horaires et budget inconnus tous les deux : une seule invitation. */
-export function Bandeau({ place, facts, visitor }: { place: CommunityPlace; facts: PlaceFacts | null; visitor: Visitor }) {
+export function Bandeau({ place, facts, visitor }: { place: CommunityPlace; facts: PlaceFacts | null | undefined; visitor: Visitor }) {
   const hours = facts?.hours.length ? facts.hours : place.hours?.week ?? [];
   const state = openingState(hours, new Date());
   const tier = (facts?.tier ?? null) as Budget | null;
   const route = <RouteCell place={place} visitor={visitor} />;
+  // Tant que la base n’a pas répondu, une case vide qui attend : jamais « À toi de le dire » pour un lieu qui a ses données.
+  if (facts === undefined) return <div className="bandeau" aria-busy="true">
+    {state ? <div className="bandeau-case"><b><i className={state.open ? "" : "is-closed"} aria-hidden="true" />{state.main}</b><small>{state.sub}</small></div>
+      : <div className="bandeau-case is-wait" aria-hidden="true"><b /><small /></div>}
+    <div className="bandeau-case is-wait" aria-hidden="true"><b /><small /></div>{route}
+  </div>;
   if (!state && !tier) return <div className="bandeau">
     <div className="bandeau-case is-double is-invite"><b>À toi de le dire</b><small>horaires et budget</small></div>{route}
   </div>;
@@ -68,7 +74,7 @@ export function Bandeau({ place, facts, visitor }: { place: CommunityPlace; fact
     Toucher la note fait monter les avis sur la photo, comme des commentaires de story ; toucher un avis retourne la carte dessus.
     Sur ordinateur, la photo est la devanture (le plat est dans la grande photo à côté) ; sur téléphone, le plat. */
 function Polaroid({ place, reviews, facts, bandeau, visitor, giveHref, onPick }: {
-  place: CommunityPlace; reviews: Review[]; facts: PlaceFacts | null; bandeau: BandeauPlace; visitor: Visitor; giveHref: string;
+  place: CommunityPlace; reviews: Review[]; facts: PlaceFacts | null | undefined; bandeau: BandeauPlace; visitor: Visitor; giveHref: string;
   onPick: (index: number) => void;
 }) {
   const stats = bandStats(reviews);
@@ -124,7 +130,7 @@ function Polaroid({ place, reviews, facts, bandeau, visitor, giveHref, onPick }:
 /** La carte d’une trouvaille : le polaroïd au recto, « L’avis de la Bande » au verso, une vraie rotation 3D,
     et deux actions seulement sous la carte : retourner la carte, ouvrir la fiche du lieu. */
 export default function TrouvailleCard({ place, reviews, facts, side, onSide, giveHref, ficheHref, bandeau, visitor }: {
-  place: CommunityPlace; reviews: Review[]; facts: PlaceFacts | null; side: Side; onSide: (side: Side) => void;
+  place: CommunityPlace; reviews: Review[]; facts: PlaceFacts | null | undefined; side: Side; onSide: (side: Side) => void;
   giveHref: string; ficheHref: string; bandeau: BandeauPlace; visitor: Visitor;
 }) {
   const back = side === "verso";

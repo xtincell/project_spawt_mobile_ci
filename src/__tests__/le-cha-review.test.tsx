@@ -157,3 +157,29 @@ describe("Les trouvailles de la Bande", () => {
     expect(within(verso(leCha)).getByRole("link", { name: /Donne ton avis dans SPAWT/ }).getAttribute("href")).toContain("intent://spawt.online/ouvrir/avis/le-cha-alexandre");
   });
 });
+
+describe("La scène des trouvailles, sur ordinateur", () => {
+  const wide = () => vi.stubGlobal("matchMedia", vi.fn((query: string) => ({ matches: query.includes("min-width"), media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() })));
+  it("met une trouvaille en vedette et les deux autres en pile « À suivre »", async () => {
+    wide();
+    show();
+    await flush();
+    expect(document.getElementById("le-cha")).toHaveClass("lecha--scene");
+    expect(screen.getByRole("group", { name: "1 sur 3 : Le Chā" })).toBeVisible();
+    const deck = screen.getByRole("list", { name: "Les autres trouvailles" });
+    expect(within(deck).getByRole("button", { name: "Voir Kaiten, Sushi & more" })).toBeEnabled();
+    expect(within(deck).getByRole("button", { name: "Voir DipnDip, Desserts au chocolat" })).toBeEnabled();
+  });
+
+  it("change de lieu depuis la pile ou les flèches", async () => {
+    wide();
+    vi.stubGlobal("matchMedia", vi.fn((query: string) => ({ matches: true, media: query, addEventListener: vi.fn(), removeEventListener: vi.fn() })));
+    show();
+    await flush();
+    fireEvent.click(screen.getByRole("button", { name: "Voir DipnDip, Desserts au chocolat" }));
+    expect(screen.getByRole("group", { name: "3 sur 3 : DipnDip" })).toBeVisible();
+    expect(screen.getByRole("status")).toHaveTextContent("DipnDip, trouvaille 3 sur 3");
+    fireEvent.click(screen.getByRole("button", { name: "Trouvaille précédente" }));
+    expect(screen.getByRole("group", { name: "2 sur 3 : Kaiten" })).toBeVisible();
+  });
+});
