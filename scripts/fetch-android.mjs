@@ -12,7 +12,7 @@ export function validateRelease(release) {
     || release.fileName !== `spawt-${release.version}-build${release.build}.apk`
     || !/^[a-f0-9]{64}$/.test(release.sha256)
     || !Number.isSafeInteger(release.bytes) || release.bytes < 2) throw new Error('Invalid release manifest');
-  const origin = /^https:\/\/github\.com\/xtincell\/spawt-ci-mobile-v1-mvp\/releases\/download\/local-build-android-\d{4}-\d{2}-\d{2}-(\d+)\/(spawt-\d+\.\d+\.\d+-build\d+\.apk)$/.exec(release.url);
+  const origin = /^https:\/\/github\.com\/xtincell\/spawt-ci-mobile-v1-mvp\/releases\/download\/local-build-android-\d{4}-\d{2}-\d{2}-(\d+)(?:-arm)?\/(spawt-\d+\.\d+\.\d+-build\d+\.apk)$/.exec(release.url);
   if (!origin || Number(origin[1]) !== release.build || origin[2] !== release.fileName
     || (release.checksumUrl !== undefined && release.checksumUrl !== `${release.url}.sha256`)) throw new Error('Invalid release download origin');
   return release;

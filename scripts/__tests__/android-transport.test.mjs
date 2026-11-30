@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'n
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fetchVerifiedRelease, renderDownloadRoutes, validateDownloadConfig } from '../fetch-android.mjs';
+import { fetchVerifiedRelease, renderDownloadRoutes, validateDownloadConfig, validateRelease } from '../fetch-android.mjs';
 
 const current = JSON.parse(readFileSync(new URL('../android-release.json', import.meta.url)));
 const history = JSON.parse(readFileSync(new URL('../android-history.json', import.meta.url)));
@@ -73,5 +73,17 @@ describe('Android artifact transport', () => {
     const output = directory();
     await expect(fetchVerifiedRelease(fixture, output, async () => new Response(null, { status: 404 }))).rejects.toThrow('HTTP 404');
     expect(readdirSync(output)).toEqual([]);
+  });
+});
+
+describe('ARM-only direct APK', () => {
+  const arm = { ...current, version: '1.1.8', build: 60, fileName: 'spawt-1.1.8-build60.apk',
+    url: 'https://github.com/xtincell/spawt-ci-mobile-v1-mvp/releases/download/local-build-android-2026-11-30-60-arm/spawt-1.1.8-build60.apk' };
+  it('accepts the -arm pre-release of the same build, keeping the public file name', () => {
+    expect(validateRelease(arm)).toBe(arm);
+  });
+  it('still refuses any other tag suffix or a renamed file', () => {
+    expect(() => validateRelease({ ...arm, url: arm.url.replace('-60-arm/', '-60-x86/') })).toThrow('Invalid release download origin');
+    expect(() => validateRelease({ ...arm, url: arm.url.replace('build60.apk', 'build60-arm.apk') })).toThrow('Invalid release download origin');
   });
 });

@@ -6,6 +6,8 @@
 .pilot-transfer .pilot-copy { justify-content: center; }
 .pilot-copy span { font-size: .875rem; }
 .pilot-copy input { width: 100%; min-width: 0; padding: .6rem; font: inherit; }
-.pilot-install-help { margin-top: 1rem; }
-.pilot-install-help summary { cursor: pointer; font-weight: 700; }
-.pilot-install-help p { margin-bottom: 0; }
+.pilot-install-steps { margin: .5rem 0 .75rem; padding-left: 1.4rem; display: grid; gap: .55rem; }
+.pilot-install-steps li { padding-left: .2rem; line-height: 1.4; }
+.pilot-install-note { margin: 0 0 1rem; font-size: .875rem; }
+.pilot-install-social { margin: 0 0 .75rem; padding: .75rem 1rem; border: 1px solid currentColor; border-radius: 12px; font-weight: 600; }
+.pilot-download-started { margin: 0 0 .75rem; }
