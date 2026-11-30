@@ -1,0 +1,84 @@
+import type { ReactNode } from "react";
+import type { CommunityPlace, Review } from "../lib/community-places";
+import { bandStats, formatScore, splitLead } from "../lib/trouvailles";
+
+const icons = "/brand/accueil/";
+
+export function Avatar({ variant }: { variant: string }) {
+  return <span className="lecha-avatar"><img src={icons + "avatar-moka-" + variant + ".webp"} alt="" width={40} height={40} loading="lazy" /></span>;
+}
+
+export function ScoreChip({ score }: { score: number }) {
+  return <span className="bande-chip" aria-label={`Note : ${formatScore(score)} sur 5`}><span aria-hidden="true">★</span>{formatScore(score)}<small>/5</small></span>;
+}
+
+function Stars({ value }: { value: number }) {
+  const full = Math.round(value);
+  return <span className="bande-stars" aria-hidden="true">{"★".repeat(full)}<span>{"★".repeat(5 - full)}</span></span>;
+}
+
+/** Une parole de spawter : la carte d’avis de la fiche SPAWT, en petit. */
+export function ReviewCard({ review }: { review: Review }) {
+  const { lead, rest } = splitLead(review.text);
+  const example = review.source.kind === "example";
+  return <article className={"bande-review" + (example ? " is-example" : "")} aria-label={(example ? "Exemple d’avis de " : "Avis de ") + review.author}>
+    <header className="bande-review__who">
+      <Avatar variant={review.avatar} />
+      <span className="bande-review__name"><strong>{review.author}</strong><small>{review.stage}</small></span>
+      {example && <span className="bande-example">Exemple</span>}
+      {review.score !== null && <ScoreChip score={review.score} />}
+    </header>
+    <p className="bande-review__lead">{lead}</p>
+    {rest && <p className="bande-review__rest">{rest}</p>}
+    {review.ratings.length > 0 && <dl className="bande-review__ratings">{review.ratings.map(({ label, value }) =>
+      <div key={label}><dt>{label}</dt><dd>{formatScore(value)}<span>/5</span></dd></div>)}</dl>}
+    {review.tags.length > 0 && <ul className="bande-review__tags">{review.tags.map(tag => <li key={tag}>{tag}</li>)}</ul>}
+    <small className="bande-review__source">{review.source.url
+      ? <a href={review.source.url} target="_blank" rel="noreferrer">{review.source.label}</a> : review.source.label}</small>
+  </article>;
+}
+
+/** Le dos de la carte : « L’avis de la Bande » de la fiche, en petit, et les paroles de spawters empilées. */
+export default function BandeReviews({ place, reviews, headingId, onRecto, giveHref, credits }: {
+  place: CommunityPlace; reviews: Review[]; headingId: string; onRecto: () => void; giveHref: string; credits: ReactNode;
+}) {
+  const stats = bandStats(reviews);
+  const examples = reviews.filter(review => review.source.kind === "example").length;
+  const spawters = reviews.some(review => review.source.kind !== "external");
+  return <div className="bande">
+    <header className="bande-head">
+      <div>
+        <h3 id={headingId}>L’avis de la Bande<b>.</b></h3>
+        <span className="bande-count">{stats.count ? stats.count + " avis" : "Pas encore d’avis SPAWT"}
+          {examples > 0 && " · " + examples + (examples > 1 ? " exemples" : " exemple")}</span>
+      </div>
+      <button type="button" className="bande-recto" onClick={onRecto} aria-label={"Revenir au recto de " + place.name}>
+        <span aria-hidden="true">↺</span> Recto
+      </button>
+    </header>
+    {stats.score !== null
+      ? <div className="bande-summary">
+        <p className="bande-score"><b>{formatScore(stats.score)}</b><small>/5</small><Stars value={stats.score} /></p>
+        {stats.ratings.length > 0
+          ? <dl className="bande-bars">{stats.ratings.map(({ label, value }) => <div key={label}>
+            <dt>{label}</dt>
+            <dd><span className="bande-bar" aria-hidden="true"><i style={{ width: value / 5 * 100 + "%" }} /></span><b>{formatScore(value)}</b></dd>
+          </div>)}</dl>
+          : stats.tags.length > 0 && <div className="bande-trends"><span>Ce qui revient</span>
+            <ul>{stats.tags.map(({ label, count }) => <li key={label}>{label}{count > 1 && " · " + count}</li>)}</ul></div>}
+      </div>
+      : <div className="bande-summary is-empty"><p className="bande-score"><b>À spawter</b></p>
+        <p>Personne de la Bande n’a encore donné son avis sur {place.name}.</p></div>}
+    <div className="bande-voices">
+      <h4>{spawters ? "Paroles de spawters" : "Ce qu’on en dit ailleurs"}</h4>
+      <span>{reviews.length}</span>
+    </div>
+    <ol className="bande-pile" tabIndex={0} aria-label={"Les avis sur " + place.name + ", à faire défiler"}>
+      {reviews.map(review => <li key={review.id}><ReviewCard review={review} /></li>)}
+    </ol>
+    <footer className="bande-foot">
+      <small>{credits}</small>
+      <a href={giveHref}>Donne ton avis dans SPAWT <span aria-hidden="true">→</span></a>
+    </footer>
+  </div>;
+}
