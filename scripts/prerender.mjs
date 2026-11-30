@@ -14,7 +14,22 @@ try {
       .replace('<div id="root"></div>', () => '<div id="root">' + body + '</div>');
     await writeFile(file, html);
   }
-  const sitemap = indexed.map(path => "  <url><loc>https://spawt.online" + path + "</loc></url>").join("\n");
+  // Fiches de lieux : une page par lieu publié, plus le gabarit des lieux publiés après ce build.
+  const fiches = await server.ssrLoadModule("/scripts/fiche-prerender.tsx");
+  const write = async (file, { head, body }) => {
+    await mkdir(dirname(file), { recursive: true });
+    await writeFile(file, template.replace(/<!-- SEO_START -->[\s\S]*?<!-- SEO_END -->/, () => head)
+      .replace('<div id="root"></div>', () => '<div id="root">' + body + '</div>'));
+  };
+  await write(join("dist", "lieux.html"), fiches.renderFicheShell());
+  const fichePaths = [];
+  for (const fiche of await fiches.loadFichesForPrerender()) {
+    const page = fiches.renderFichePage(fiche);
+    await write(join("dist", page.path.slice(1) + ".html"), page);
+    fichePaths.push(page.path);
+  }
+  console.log("Fiches de lieux prérendues : " + fichePaths.length);
+  const sitemap = [...indexed, ...fichePaths].map(path => "  <url><loc>https://spawt.online" + path + "</loc></url>").join("\n");
   await writeFile("dist/sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + sitemap + '\n</urlset>\n');
 } finally {
   await server.close();

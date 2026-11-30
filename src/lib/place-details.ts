@@ -1,5 +1,6 @@
 import backend from './public-backend.json';
-import { parsePublicPlaces } from './public-places';
+
+// Lecture des données publiques d'un lieu. Le chargement est fait par lib/fiche-lieu.ts (fiche /lieux/<id>).
 
 const text = (value: unknown) => typeof value === 'string' ? value.trim() : '';
 const list = (value: unknown): unknown[] => Array.isArray(value) ? value : [];
@@ -85,68 +86,10 @@ export function parsePractical(input: unknown) {
     payments: strings(r.payment_methods), sources: links(r.sources) };
 }
 
-export function parseReviewStats(input: unknown) {
-  const row = record(input), count = row.review_count;
-  if (typeof count !== 'number' || !Number.isSafeInteger(count) || count < 1) return null;
-  const ratings = Object.entries({ Cuisine: row.cuisine_avg, Cadre: row.cadre_avg, Service: row.service_avg })
-    .flatMap(([name, value]) => typeof value === 'number' && value >= 1 && value <= 5 ? [{ name, value }] : []);
-  const bins = list(row.histogram);
-  const histogram = bins.length === 5 && bins.every((v): v is number => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0)
-    && bins.reduce((a, b) => a + b, 0) === count ? bins : null;
-  return { count, ratings, histogram };
-}
-
 export function parseMenu(input: unknown, place: string) {
   return list(input).flatMap(item => {
     const row = record(item), name = text(row.name);
     if (row.place_id !== place || row.is_published !== true || !name || !text(row.id)) return [];
     return [{ id: text(row.id), name, price: money(row.price_xof), source: webUrl(row.source_url), date: dated(row.observed_on) }];
   });
-}
-
-async function read(table: string, query: Record<string, string>, signal: AbortSignal) {
-  const res = await fetch(`${backend.url}/rest/v1/${table}?${new URLSearchParams(query)}`, {
-    signal, credentials: 'omit', cache: 'no-store', headers: { apikey: backend.anonKey, Authorization: `Bearer ${backend.anonKey}` },
-  });
-  if (res.status === 404 && (table === 'public_place_practical' || table === 'public_place_review_stats')) {
-    const error = await res.json().catch(() => null);
-    if (error?.code === 'PGRST205') return [];
-  }
-  if (!res.ok) throw new Error('Informations indisponibles');
-  const rows: unknown = await res.json();
-  if (!Array.isArray(rows)) throw new Error('Réponse invalide');
-  return rows;
-}
-
-export async function loadPlaceContact(id: string, signal: AbortSignal) {
-  const rows = await read('places', { select: 'id,' + contactColumns,
-    id: 'eq.' + id, city_code: 'eq.abidjan', is_published: 'eq.true', limit: '1' }, signal);
-  return parsePlaceContact(rows.find(row => row?.id === id));
-}
-
-const contactColumns = 'phone,whatsapp,avg_ticket_xof,price_tier,hours,menu_urls,cover_photo_url,editorial_profile';
-
-export async function loadLinkedPlace(id: string, signal: AbortSignal) {
-  const rows = await read('places', { select: 'id,name,cuisine,lat,lng,neighborhood,descriptive_address,city,city_code,is_published,' + contactColumns,
-    id: 'eq.' + id, city_code: 'eq.abidjan', is_published: 'eq.true', limit: '1' }, signal);
-  const row = rows.find(item => item?.id === id);
-  const [place] = parsePublicPlaces([row]);
-  return place ? { place, contact: parsePlaceContact(row) } : null;
-}
-
-export async function loadPractical(id: string, signal: AbortSignal) {
-  const rows = await read('public_place_practical', { select: 'place_id,website_url,google_maps_url,contact_email,social_links,services,payment_methods,official_description,sources',
-    place_id: 'eq.' + id, limit: '1' }, signal);
-  return parsePractical(rows.find(row => row?.place_id === id));
-}
-
-export async function loadReviewStats(id: string, signal: AbortSignal) {
-  const rows = await read('public_place_review_stats', { select: 'place_id,review_count,cuisine_avg,cadre_avg,service_avg,histogram',
-    place_id: 'eq.' + id, limit: '1' }, signal);
-  return parseReviewStats(rows.find(row => row?.place_id === id));
-}
-
-export async function loadPlaceMenu(id: string, signal: AbortSignal) {
-  return parseMenu(await read('public_menu_items', { select: 'id,name,place_id,price_xof,source_url,observed_on,is_published',
-    place_id: 'eq.' + id, is_published: 'eq.true', order: 'name,id' }, signal), id);
 }
