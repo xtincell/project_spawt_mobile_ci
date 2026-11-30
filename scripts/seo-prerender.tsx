@@ -34,8 +34,10 @@ function Body({ path }: { path: string }) {
     </> : place ? <>
       <h1>{place.name}</h1><p>{place.specialty} · {place.address}</p>
       <figure><img src={"/brand/editorial/" + place.meal.src} width={place.meal.width} height={place.meal.height} alt={place.meal.alt}/><figcaption>{place.meal.caption ?? place.meal.credit}</figcaption></figure>
-      <h2>L’avis sur {place.name}</h2><p>{place.reviewer} · {place.score}/5</p>
-      <blockquote>{place.comment}</blockquote><p>{place.sourceLabel}</p><Links/>
+      <h2>L’avis sur {place.name}</h2>
+      {place.reviews.map(review => <blockquote key={review.id}><p>{review.text}</p>
+        <footer>{review.author} · {review.stage}{review.score === null ? "" : " · " + String(review.score).replace(".", ",") + "/5"} · {review.source.label}</footer></blockquote>)}
+      <Links/>
     </> : path === "/carte" ? <>
       <h1>La carte des adresses d’Abidjan</h1><p>{page.description}</p><Places/><Links/>
     </> : <><h1>{page.title.split(" | ")[0]}</h1><p>{page.description}</p><Links/></>}
