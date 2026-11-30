@@ -1,7 +1,7 @@
 // En-tête des pages secondaires et pied de page commun de la vitrine.
 
-import { useState, type ReactNode } from "react";
-import { Link, Outlet } from "react-router";
+import { useEffect, useState, type ReactNode } from "react";
+import { Link, Outlet, useLocation, useNavigationType } from "react-router";
 import { ADMIN_URL, CONTACT_EMAIL, PRO_URL, PUBLIC_BRAND_URL, QUIZ_URL, RESTAURATEURS_PATH } from "../lib/config";
 import { usePublicBrand } from "../lib/public-brand";
 
@@ -141,9 +141,25 @@ function Footer() {
   );
 }
 
+/** Un lien interne (pied de page compris) ouvre la page suivante en haut.
+ * Sans cela, la nouvelle page s'ouvrait au même niveau de défilement : on
+ * retombait sur un pied de page et le lien semblait ne rien faire. Un clic sur
+ * la page déjà ouverte arrive en REPLACE (le site ne remplace l'historique nulle
+ * part ailleurs) et remonte aussi. Un retour arrière garde la position que le
+ * navigateur restaure ; une ancre (#…) est laissée à la page qui la porte. */
+function ScrollOnNavigate() {
+  const location = useLocation();
+  const navigation = useNavigationType();
+  useEffect(() => {
+    if (navigation !== "POP" && !location.hash) window.scrollTo({ top: 0, behavior: "instant" });
+  }, [location.key, location.hash, navigation]);
+  return null;
+}
+
 export default function Layout({ header, className = "" }: { header?: ReactNode; className?: string } = {}) {
   return (
     <div className={`page ${className}`}>
+      <ScrollOnNavigate />
       {header ?? <Header />}
       <main className="page-main">
         <Outlet />
