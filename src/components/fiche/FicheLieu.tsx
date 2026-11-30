@@ -90,7 +90,7 @@ function Couverture({ fiche }: { fiche: FicheData }) {
   return <div className={"fiche-couverture" + (count > 1 ? " fiche-couverture--plusieurs" : "")}>
     <Rail trackRef={track} label={"Photos de " + fiche.name} className="fiche-couverture__rail">
       {fiche.photos.map((photo, i) => <figure key={photo.src} className="fiche-couverture__photo" aria-label={`Photo ${i + 1} sur ${count}`}>
-        <img src={photo.src} alt={photo.alt} style={{ objectPosition: photo.focus }} loading={i === 0 ? "eager" : "lazy"} decoding="async" />
+        <img src={photo.src} alt={photo.alt} style={{ objectPosition: photo.focus }} loading={i < 2 ? "eager" : "lazy"} decoding="async" />
       </figure>)}
     </Rail>
     <p className="fiche-couverture__credit">{current.credit}</p>

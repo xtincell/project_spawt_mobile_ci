@@ -489,6 +489,7 @@
   .fiche-macaron { margin: 0 0 16px; }
   .fiche h1 { font-size: clamp(44px, 5vw, 64px); }
   .fiche-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+  .fiche-prix__mot { white-space: nowrap; }
   .fiche-dock { display: none; }
   .fiche-toast { bottom: 24px; }
 
