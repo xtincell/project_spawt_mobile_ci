@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { Link, Outlet } from "react-router";
-import { CONTACT_EMAIL, PUBLIC_BRAND_URL } from "../lib/config";
+import { ADMIN_URL, CONTACT_EMAIL, PRO_URL, PUBLIC_BRAND_URL, QUIZ_URL, RESTAURATEURS_PATH } from "../lib/config";
 import { usePublicBrand } from "../lib/public-brand";
 
 const FALLBACK_LOGO = "/brand/logo-horizontal-dark.webp";
@@ -48,6 +48,59 @@ function Footer() {
             <p>{brand.title} — Abidjan, Côte d&rsquo;Ivoire.</p>
           </div>
 
+          <nav aria-labelledby="footer-explorer">
+            <h2 id="footer-explorer">Explorer</h2>
+            <ul>
+              <li>
+                <Link to="/">Accueil</Link>
+              </li>
+              <li>
+                <Link to="/carte">La carte des adresses</Link>
+              </li>
+              <li>
+                <Link to="/#dans-spawt">Les écrans de l&rsquo;app</Link>
+              </li>
+              <li>
+                <Link to="/#le-cha">L&rsquo;avis sur Le Cha</Link>
+              </li>
+              <li>
+                <Link to="/#telecharger">Télécharger SPAWT</Link>
+              </li>
+              <li>
+                <Link to="/statut">Vérifier les contenus SPAWT</Link>
+              </li>
+            </ul>
+          </nav>
+
+          {/* Deux groupes courts dans une même colonne : cinq colonnes restent
+              lisibles sur ordinateur, là où six feraient passer les liens
+              légaux sur deux lignes. */}
+          <div className="site-footer__stack">
+            <nav aria-labelledby="footer-univers">
+              <h2 id="footer-univers">L&rsquo;univers SPAWT</h2>
+              <ul>
+                <li>
+                  <a href={QUIZ_URL} target="_blank" rel="noreferrer">Le Quiz Palais</a>
+                </li>
+              </ul>
+            </nav>
+
+            <nav aria-labelledby="footer-acces">
+              <h2 id="footer-acces">Accès</h2>
+              <ul>
+                <li>
+                  <Link to={RESTAURATEURS_PATH}>Espace restaurateurs</Link>
+                </li>
+                <li>
+                  <a href={PRO_URL} target="_blank" rel="noreferrer">Connexion SPAWT Pro</a>
+                </li>
+                <li>
+                  <a href={ADMIN_URL} target="_blank" rel="noreferrer nofollow">Espace équipe</a>
+                </li>
+              </ul>
+            </nav>
+          </div>
+
           <nav aria-labelledby="footer-legal">
             <h2 id="footer-legal">Légal</h2>
             <ul>
@@ -76,7 +129,6 @@ function Footer() {
                 <a href={link.url} target="_blank" rel="noreferrer">{link.label}</a>
               </li>)}
               <li>Abidjan, Côte d&rsquo;Ivoire</li>
-              <li><Link to="/statut">Vérifier les contenus SPAWT</Link></li>
             </ul>
           </div>
         </div>

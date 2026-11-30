@@ -3,6 +3,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { StaticRouter } from "react-router";
 import { communityPlaces } from "../src/lib/community-places";
 import { downloadPath, origin, placePath, legalPages, publicPages, pageMeta, metaTags, softwareApplication } from "../src/lib/seo";
+import { RESTAURATEURS_PATH } from "../src/lib/config";
+import Restaurateurs from "../src/pages/Restaurateurs";
 import Confidentialite from "../src/pages/legal/ConfidentialitePage";
 import Cgu from "../src/pages/legal/CguPage";
 import Cgv from "../src/pages/legal/CgvPage";
@@ -21,6 +23,7 @@ function Body({ path }: { path: string }) {
   const legalIndex = legalPages.findIndex(([p]) => p === path);
   const Legal = legal[legalIndex];
   if (Legal) return <main><Links/><Legal /></main>;
+  if (path === RESTAURATEURS_PATH) return <main><Restaurateurs /><Links/></main>;
   return <main className="section"><div className="container container--narrow">
     {path === "/" ? <>
       <h1>Où manger à Abidjan avec SPAWT</h1><p>{page.description}</p>

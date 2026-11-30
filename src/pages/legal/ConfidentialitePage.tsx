@@ -131,9 +131,8 @@ export default function ConfidentialitePage() {
 
         <h2>7. Mineurs</h2>
         <p>
-          SPAWT s'adresse aux personnes de 16 ans et plus.{" "}
-          <mark>[À VALIDER PAR JURISTE&nbsp;: âge minimal et modalités de
-          vérification]</mark>
+          SPAWT s'adresse aux personnes de 13 ans et plus. L'inscription
+          demande la date de naissance et refuse les moins de 13 ans.
         </p>
 
         <h2>8. Évolutions de cette politique</h2>

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { LeChaReview } from "../components/LeChaReview";
 import { PilotResume } from "../components/PilotResume";
 import { usePilotJourney } from "../lib/pilot-journey";
-import { Link, useLocation } from "react-router";
+import { Link, useLocation, useNavigationType } from "react-router";
 import ApkDownload from "../components/ApkDownload";
 import { installDevice } from "../lib/install-device";
 import { BrandLogo, logoForSite } from "../components/Layout";
@@ -37,12 +37,27 @@ export default function Accueil() {
 function AccueilContent() {
   const brand = usePublicBrand();
   const location = useLocation();
+  const navigation = useNavigationType();
   const journey = usePilotJourney(location.search);
   const [transferPanel, setTransferPanel] = useState<HTMLDivElement | null>(null);
   usePageTitle(brand.title);
   useEffect(() => {
-    if (location.hash === "#telecharger") window.scrollTo({ top: 0, behavior: "instant" });
-  }, [location.hash]);
+    if (location.hash === "#telecharger") {
+      window.scrollTo({ top: 0, behavior: "instant" });
+      return;
+    }
+    // Arrivée par un lien sans ancre (logo, « Accueil » du pied de page, depuis
+    // la page des restaurateurs) : on repart du haut. Un retour arrière garde
+    // la position que le navigateur restaure.
+    if (!location.hash) {
+      if (navigation === "PUSH") window.scrollTo({ top: 0, behavior: "instant" });
+      return;
+    }
+    const target = document.getElementById(location.hash.slice(1));
+    if (!target) return;
+    const frame = requestAnimationFrame(() => target.scrollIntoView({ block: "start", behavior: "instant" }));
+    return () => cancelAnimationFrame(frame);
+  }, [location.hash, location.key, navigation]);
   const download = <ApkDownload className="accueil-apk" onDownload={journey.startDownload} onReceived={journey.reportApkReceived} transferPanel={transferPanel} />;
   return <div className="accueil" id="contenu-accueil" tabIndex={-1}>
     <div id="telecharger"><EveningHero initialSpot={journey.entry.source === "unknown" ? "marcory" : "in-concept"} download={download} /></div>

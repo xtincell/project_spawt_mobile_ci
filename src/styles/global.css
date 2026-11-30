@@ -654,6 +654,12 @@ a:hover {
   margin-bottom: var(--sp-xl);
 }
 
+/* « L'univers SPAWT » et « Accès » : sur mobile, deux blocs de la grille comme
+   les autres ; dès la tablette, ils partagent une colonne (cf. plus bas). */
+.site-footer__stack {
+  display: contents;
+}
+
 .site-footer h2 {
   font-family: var(--font-body);
   font-size: var(--fs-xs);
@@ -740,6 +746,12 @@ a:hover {
   .site-footer__cols {
     grid-template-columns: repeat(3, 1fr);
   }
+
+  .site-footer__stack {
+    display: grid;
+    align-content: start;
+    gap: var(--sp-lg);
+  }
 }
 
 @media (min-width: 900px) {
@@ -771,8 +783,25 @@ a:hover {
     grid-template-columns: 0.3fr 0.7fr;
   }
 
+  /* De 900 à 1099 px, cinq colonnes font passer les libellés sur deux
+     lignes : la marque prend sa propre ligne, les liens se partagent quatre
+     colonnes. Les cinq colonnes reviennent quand elles ont la place. */
   .site-footer__cols {
-    grid-template-columns: 1.4fr 1fr 1fr;
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .site-footer__brand {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1100px) {
+  .site-footer__cols {
+    grid-template-columns: 1.3fr repeat(4, 1fr);
+  }
+
+  .site-footer__brand {
+    grid-column: auto;
   }
 }
 
