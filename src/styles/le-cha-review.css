@@ -281,7 +281,8 @@
   .lecha-layout { display: block; }
   .lecha--lecteur .lecha-layout { max-width: 26rem; margin-inline: auto; }
   .lecha-experience { display: none; }
-  .pola-cover { display: none; }
+  /* Le sélecteur doit battre .pola-photo > img : sinon la devanture se charge aussi et apparaît avant le plat. */
+  .pola-photo > .pola-cover { display: none; }
   .pola-photo[data-fit] > .pola-plat { display: block; }
   .pola-photo[data-fit="logo"] { background: var(--vert-chat-profond); }
   .lecha-actions { gap: 8px; }
