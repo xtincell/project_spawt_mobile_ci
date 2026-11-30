@@ -73,6 +73,8 @@
 .palais-story { padding: clamp(3.5rem,6.4vw,7.5rem) var(--section-gutter); color: var(--reference-paper); background: var(--vert-chat-profond); }
 .palais-inner { display: grid; grid-template-columns: minmax(0,.85fr) minmax(0,1.2fr); gap: clamp(2rem,5vw,7rem); align-items: center; }
 .palais-heading h2 { color: inherit; margin-bottom: 1.6rem; }
+.palais-quiz { display: inline-flex; align-items: center; gap: .6rem; min-height: 48px; margin-top: 1.6rem; padding: .75rem 1.5rem; border-radius: 999px; background: var(--or); color: var(--noir); font: 700 1rem/1.2 var(--font-body); text-decoration: none; }
+.palais-quiz:hover { background: var(--or-clair); }
 .palais-portraits { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(.8rem,1.6vw,2rem); align-items: start; }
 .palais-portraits figure { margin: 0; min-width: 0; }
 .palais-portraits figure + figure { margin-top: clamp(2rem,5vw,6rem); }

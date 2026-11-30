@@ -1,3 +1,5 @@
+import { QUIZ_URL } from "../lib/config";
+
 const art = "/brand/accueil/";
 
 export function CityStory() {
@@ -25,6 +27,9 @@ export function PalaisStory() {
         <p className="story-kicker">Le Palais</p>
         <h2 id="palais-titre">À chacun<br />son Palais<b>.</b></h2>
         <p>Tu changes de quartier pour goûter un nouveau braisé ? Ou le maquis du coin connaît déjà ta commande ? Dans SPAWT, ton Palais raconte ta façon de manger et de choisir une table.</p>
+        <a className="palais-quiz" href={QUIZ_URL} target="_blank" rel="noreferrer">
+          Fais le quiz du Palais <span aria-hidden="true">→</span>
+        </a>
       </div>
       <div className="palais-portraits">
         <figure><img src={art + "palais-pisteur.webp"} width="900" height="672" loading="lazy" decoding="async" alt="Illustration du Pisteur de Rue dans SPAWT" /><figcaption><strong>Pisteur de Rue</strong><span>Toujours une nouvelle adresse en tête.</span></figcaption></figure>

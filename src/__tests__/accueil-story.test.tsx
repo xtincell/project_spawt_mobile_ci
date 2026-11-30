@@ -32,11 +32,13 @@ it("montre les sept écrans du build 59, à leur taille réelle", () => {
   expect(fichiers).toEqual(["accueil", "carte", "fiche", "avis", "menu", "selection", "envies"].map((nom) => `/brand/accueil/app-${nom}-59.webp`));
 });
 
-it("présente la promesse et les portraits du Palais sans détour vers le jeu", () => {
+// Le 26/11/2026, la section ne menait nulle part. Le 30/11/2026, Alexandre
+// demande qu'elle renvoie au Quiz Palais : c'est son seul lien.
+it("présente la promesse et les portraits du Palais, avec le Quiz Palais pour seule sortie", () => {
   render(<><CityStory /><PalaisStory /></>);
   expect(screen.getByText(/l’app gratuite pour choisir où manger/i)).toBeVisible();
   const palais = within(screen.getByRole("region", { name: /À chacun son Palais/i }));
   expect(palais.getByText("Pisteur de Rue")).toBeVisible();
   expect(palais.getByText("Gardien du Maquis")).toBeVisible();
-  expect(palais.queryByRole("link")).toBeNull();
+  expect(palais.getAllByRole("link").map((lien) => lien.getAttribute("href"))).toEqual(["https://quiz.spawt.online"]);
 });
