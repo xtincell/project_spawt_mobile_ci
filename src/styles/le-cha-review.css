@@ -40,7 +40,7 @@
 .lecha-photo-frame { position: relative; box-sizing: border-box; height: var(--card-h); aspect-ratio: 4 / 5; }
 .lecha-photo-box { position: relative; height: 100%; }
 .lecha-photo { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; border-radius: var(--r-l); }
-.lecha-legende, .lecha-sceau { display: none; }
+.lecha-legende { display: none; }
 .lecha-experience figcaption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 16px 0 0; font: 500 .75rem/1.4 var(--font-body); color: var(--ink-soft); }
 .lecha-experience figcaption a,.bande-review__source a,.bande-foot small a { color: inherit; text-underline-offset: 2px; }
 /* Cadre « tirage » : bord blanc, bas plus large avec la légende, ruban adhésif, légère inclinaison. */
@@ -52,12 +52,6 @@
 [data-cadre="tirage"] .lecha-legende { display: block; position: absolute; left: 14px; right: 14px; bottom: 16px; overflow: hidden; text-align: center; white-space: nowrap; text-overflow: ellipsis; color: var(--vert-chat-profond); font: 700 1.15rem/1.2 var(--font-display); }
 [data-cadre="tirage"] .lecha-experience figcaption > span:first-child { display: none; }
 [data-cadre="tirage"] .lecha-experience figcaption { justify-content: center; }
-/* Cadre « vert SPAWT » : bord vert à empreintes, sceau doré. */
-[data-cadre="vert"] .lecha-photo-frame { padding: 12px; border-radius: 26px; background: var(--vert-chat-profond) radial-gradient(circle at 12px 12px, rgba(232,213,160,.18) 2.5px, transparent 3px) 0 0 / 22px 22px;
-  box-shadow: 0 18px 34px rgba(31,77,57,.28); transform: rotate(calc(var(--cadre-tilt, -1deg) * .6)); }
-[data-cadre="vert"] .lecha-photo { border-radius: 16px; }
-[data-cadre="vert"] .lecha-sceau { display: grid; place-items: center; position: absolute; z-index: 3; top: -18px; right: -14px; width: 92px; height: 92px; border: 3px dashed rgba(31,77,57,.45); border-radius: 50%;
-  outline: 4px solid var(--or); background: var(--or); color: var(--vert-chat-profond); text-align: center; font: 700 .8rem/1.05 var(--font-display); transform: rotate(10deg); box-shadow: 0 6px 14px rgba(10,10,10,.2); }
 
 /* L'autocollant d'avis, penché, posé sur la photo comme un commentaire sur une story ; un toucher retourne la carte. */
 .spawter-sticker { position: absolute; left: 6%; bottom: 7%; z-index: 2; box-sizing: border-box; display: grid; gap: 6px; width: min(19rem, 80%); padding: 12px 14px 10px; border: 1px solid var(--line); border-radius: 18px; background: var(--reference-paper); color: var(--noir); text-align: left; text-decoration: none; font: inherit; cursor: pointer;

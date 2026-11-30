@@ -81,7 +81,6 @@ function PlacePanel({ place, reader }: { place: CommunityPlace; reader: boolean 
           {sticker}
         </div>
         <span className="lecha-legende" aria-hidden="true">{place.meal.caption ?? ("À table chez " + place.name)}</span>
-        <span className="lecha-sceau" aria-hidden="true">Trouvaille<br />de la<br />Bande</span>
       </div>
       <figcaption><span>{place.meal.caption ?? ("À table chez " + place.name)}</span> <PhotoCredit photo={place.meal} />
         {place.meal.venueSource && <a className="lecha-local-dessert" href={place.meal.venueSource} target="_blank" rel="noreferrer">Voir les crêpes de DipnDip à Abidjan</a>}
