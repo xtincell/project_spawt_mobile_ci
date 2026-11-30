@@ -221,7 +221,7 @@ function CarteAvis({ review }: { review: FicheReview }) {
     {review.ratings.length > 0 && <dl className="fiche-avis__criteres">{review.ratings.map(rating => <div key={rating.label}>
       <dt>{rating.label}</dt><dd>{formatScore(rating.value)}<small>/5</small></dd>
     </div>)}</dl>}
-    {review.tags.length > 0 && <ul className="fiche-avis__tags">{review.tags.map(tag => <li key={tag}>{tagLabel(tag).label}</li>)}</ul>}
+    {review.tags.length > 0 && <ul className="fiche-avis__tags">{review.tags.map(tag => { const { label, tone } = tagLabel(tag); return <li key={tag} className={"fiche-etiquette--" + tone}>{label}</li>; })}</ul>}
     <footer className="fiche-avis__source">{review.source}{review.date && " · " + monthFormat.format(new Date(review.date + "T00:00:00Z"))}</footer>
   </article>;
 }

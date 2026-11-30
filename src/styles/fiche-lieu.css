@@ -324,7 +324,10 @@
 .fiche-avis__criteres dd { margin: 0; color: var(--fiche-vert-encre); font: 700 16px/1.2 var(--font-body); }
 .fiche-avis__criteres dd small { font-size: 12px; font-weight: 500; }
 .fiche-avis__tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.fiche-avis__tags li { padding: 4px 8px; border-radius: 8px; background: var(--fiche-plus); color: var(--fiche-plus-encre); font: 500 12px/1.3 var(--font-body); }
+.fiche-avis__tags li { padding: 4px 8px; border-radius: 8px; font: 500 12px/1.3 var(--font-body); }
+.fiche-avis__tags .fiche-etiquette--plus { background: var(--fiche-plus); color: var(--fiche-plus-encre); }
+.fiche-avis__tags .fiche-etiquette--moins { background: var(--fiche-moins); color: var(--fiche-moins-encre); }
+.fiche-avis__tags .fiche-etiquette--neutre { background: var(--fiche-papier-prix); color: var(--fiche-encre); }
 .fiche-avis__source { margin-top: auto; padding-top: 4px; color: var(--fiche-encre-douce); font: 400 12px/1.4 var(--font-body); }
 
 /* ---------- Menu ---------- */
