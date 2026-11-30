@@ -683,6 +683,26 @@ a:hover {
   text-decoration: none;
 }
 
+/* Chaque lien du pied de page est une vraie zone à toucher : une ligne de
+   texte seule (15 px de haut) laissait le doigt tomber entre deux liens sur
+   téléphone, et rien ne se passait. La hauteur de zone remplace l'écart entre
+   les lignes. */
+.site-footer ul:has(> li > a) {
+  gap: 0;
+}
+
+.site-footer li > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+}
+
+@media (pointer: coarse) {
+  .site-footer li > a {
+    min-height: 44px;
+  }
+}
+
 .site-footer a:hover {
   color: var(--or-clair);
   text-decoration: underline;
