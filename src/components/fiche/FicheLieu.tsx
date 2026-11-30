@@ -3,7 +3,7 @@
 // Puis Avis, Menu, Photos et Infos pratiques, à la suite (forme « suite ») ou en onglets (forme « onglets »).
 // Une donnée absente donne UNE invitation à spawter, à l'endroit où la donnée serait montrée.
 
-import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { Link } from "react-router";
 import { installDevice } from "../../lib/install-device";
 import {
@@ -53,14 +53,14 @@ export function AppAction({ id, className = "fiche-bouton fiche-bouton--miel" }:
     : <Link className={className} to="/#telecharger"><Picto name="download" /><span>Télécharger SPAWT</span></Link>;
 }
 
-/** Une invitation à spawter : un titre, une phrase, l'action principale. Jamais « à venir ». */
-function Invitation({ id, title, text, compact = false }: { id: string; title: string; text: string; compact?: boolean }) {
+/** Une invitation à spawter : un titre, une phrase. Jamais « à venir ».
+ *  Pas de bouton dans l'invitation : l'action principale reste toujours à portée, une seule fois à l'écran
+ *  (barre du bas sur téléphone ; en-tête, puis barre des rubriques, sur ordinateur). */
+function Invitation({ title, text, compact = false }: { title: string; text: string; compact?: boolean }) {
   return <div className={"fiche-invitation" + (compact ? " fiche-invitation--compacte" : "")}>
     <Picto name="paw" className="fiche-invitation__patte" />
     <p className="fiche-invitation__titre">{title}</p>
     <p className="fiche-invitation__texte">{text}</p>
-    {/* Même libellé, même action que le bouton de l'en-tête ; en contour pour garder un seul bouton plein par écran. */}
-    <AppAction id={id} className="fiche-bouton fiche-bouton--contour fiche-invitation__action" />
   </div>;
 }
 
@@ -187,7 +187,7 @@ function Etiquettes({ fiche }: { fiche: FicheData }) {
   </ul>;
 }
 
-function Identite({ fiche, now, aller, onShare }: { fiche: FicheData; now: Date; aller: Aller; onShare: () => void }) {
+function Identite({ fiche, now, aller, onShare, actionsRef }: { fiche: FicheData; now: Date; aller: Aller; onShare: () => void; actionsRef: React.RefObject<HTMLDivElement> }) {
   return <section id="apercu" className="fiche-identite" aria-labelledby="fiche-nom" tabIndex={-1}>
     <Couverture fiche={fiche} />
     <div className="fiche-resume">
@@ -198,7 +198,7 @@ function Identite({ fiche, now, aller, onShare }: { fiche: FicheData; now: Date;
       <Essentiel fiche={fiche} now={now} aller={aller} />
       <ApercuAvis fiche={fiche} aller={aller} />
       <Etiquettes fiche={fiche} />
-      <div className="fiche-actions">
+      <div ref={actionsRef} className="fiche-actions">
         <AppAction id={fiche.id} />
         <button type="button" className="fiche-bouton fiche-bouton--contour" onClick={onShare}><Picto name="share" /><span>Partager</span></button>
       </div>
@@ -236,7 +236,7 @@ function Bande({ fiche, layout, onAll, onRetry }: { fiche: FicheData; layout: "r
   </div>;
   if (!band.count) return <div className="fiche-bande fiche-bande--vide">
     <h3>L’avis de la Bande</h3>
-    <Invitation id={fiche.id} title="Donne le 1er avis" text="Spawte ce lieu dans l’app : ton avis ouvrira la note de la Bande." />
+    <Invitation title="Donne le 1er avis" text="Spawte ce lieu dans l’app : ton avis ouvrira la note de la Bande." />
   </div>;
   return <div className="fiche-bande">
     <h3>L’avis de la Bande</h3>
@@ -272,7 +272,7 @@ function Menu({ fiche, apercu = false, onAll, onRetry }: { fiche: FicheData; ape
     if (fiche.failed.menu || fiche.failed.practical) return <div className="fiche-bloc"><p className="fiche-panne">Le menu n’a pas pu être chargé. <button type="button" onClick={onRetry}>Réessayer</button></p></div>;
     return <div className="fiche-bloc fiche-bloc--menu">
       {apercu && <h3>Au menu</h3>}
-      <Invitation id={fiche.id} title="À toi de dire ce qu’on y mange" text="Spawte ce lieu et note tes plats : ils apparaîtront ici avec leur prix." />
+      <Invitation title="À toi de dire ce qu’on y mange" text="Spawte ce lieu et note tes plats : ils apparaîtront ici avec leur prix." />
     </div>;
   }
   const groups = new Map<string | null, typeof items>();
@@ -310,7 +310,7 @@ function Menu({ fiche, apercu = false, onAll, onRetry }: { fiche: FicheData; ape
 function Photos({ fiche }: { fiche: FicheData }) {
   if (!fiche.photos.length) return <div className="fiche-bloc">
     <h3>Photos du lieu</h3>
-    <Invitation id={fiche.id} title="La 1re photo est pour toi" text="Spawte ce lieu et partage ta photo de table : elle apparaîtra ici." />
+    <Invitation title="La 1re photo est pour toi" text="Spawte ce lieu et partage ta photo de table : elle apparaîtra ici." />
   </div>;
   return <div className="fiche-bloc">
     <h3>Photos du lieu</h3>
@@ -331,7 +331,7 @@ function Lieu({ fiche, ancre }: { fiche: FicheData; ancre: boolean }) {
   const hasMap = fiche.lat !== null && fiche.lng !== null;
   return <section className="fiche-bloc fiche-bloc--lieu" aria-labelledby={ancre ? "lieu" : undefined}>
     <h3 id={ancre ? "lieu" : undefined} tabIndex={ancre ? -1 : undefined}>Le lieu</h3>
-    {!main && !hasMap ? <Invitation compact id={fiche.id} title="Adresse : à toi de la dire" text="Tu sais où trouver ce lieu ? Spawte-le pour indiquer son adresse." /> : <>
+    {!main && !hasMap ? <Invitation compact title="Adresse : à toi de la dire" text="Tu sais où trouver ce lieu ? Spawte-le pour indiquer son adresse." /> : <>
       {hasMap && <MiniCarte lat={fiche.lat!} lng={fiche.lng!} name={fiche.name} />}
       {main && <p className="fiche-adresse"><Picto name="pin" /><span><b>{main}</b>{sub && <small>{sub}</small>}</span></p>}
       {fiche.destination && <External className="fiche-bouton fiche-bouton--miel fiche-bouton--large" href={mapsUrl(fiche.destination)} label={`Itinéraire vers ${fiche.name}, dans Google Maps (nouvelle fenêtre)`}><Picto name="route" /><span>Itinéraire</span></External>}
@@ -343,7 +343,7 @@ function Horaires({ fiche, now, ancre }: { fiche: FicheData; now: Date; ancre: b
   const today = todayIndex(now);
   return <section className="fiche-bloc fiche-bloc--horaires" aria-labelledby={ancre ? "horaires" : undefined}>
     <h3 id={ancre ? "horaires" : undefined} tabIndex={ancre ? -1 : undefined}>Horaires de la semaine</h3>
-    {!fiche.hours ? <Invitation compact id={fiche.id} title="Horaires : à toi de les dire" text="Tu connais ses heures d’ouverture ? Spawte ce lieu pour les indiquer." /> : <>
+    {!fiche.hours ? <Invitation compact title="Horaires : à toi de les dire" text="Tu connais ses heures d’ouverture ? Spawte ce lieu pour les indiquer." /> : <>
       <table className="fiche-horaires">
         <tbody>{fiche.hours.map((entry, i) => <tr key={entry.day} aria-current={i === today ? "date" : undefined}>
           <th scope="row">{entry.day}{i === today && <span className="fiche-aujourdhui">Aujourd’hui</span>}</th>
@@ -424,6 +424,16 @@ export function FicheLieu({ fiche, forme = "suite", onRetry }: { fiche: FicheDat
   const [onglet, setOnglet] = useState<Onglet>("apercu");
   const [vu, setVu] = useState<Onglet>("apercu");
   const [cible, setCible] = useState<string | null>(null);
+  // Sur ordinateur, l'action principale passe dans la barre des rubriques quand celle de l'en-tête sort de l'écran.
+  const actions = useRef<HTMLDivElement>(null);
+  const [enTete, setEnTete] = useState(true);
+  useEffect(() => {
+    const element = actions.current;
+    if (!element || typeof IntersectionObserver !== "function") return;
+    const watch = new IntersectionObserver(([entry]) => setEnTete(entry.isIntersecting));
+    watch.observe(element);
+    return () => watch.disconnect();
+  }, []);
 
   // Forme « suite » : le lien de la rubrique en cours de lecture est mis en évidence
   // (la dernière rubrique dont le haut est passé sous la barre des rubriques).
@@ -473,12 +483,13 @@ export function FicheLieu({ fiche, forme = "suite", onRetry }: { fiche: FicheDat
     : <div key={id} id={"panneau-" + id} className="fiche-section" role="tabpanel" aria-labelledby={"onglet-" + id} hidden={onglet !== id} tabIndex={-1}>{content}</div>;
 
   return <article className={"fiche fiche--" + forme} data-forme={forme}>
-    <Identite fiche={fiche} now={now} aller={aller} onShare={shared.share} />
+    <Identite fiche={fiche} now={now} aller={aller} onShare={shared.share} actionsRef={actions} />
 
     {forme === "suite"
       ? <nav id="fiche-onglets" className="fiche-nav" aria-label={"Rubriques de la fiche de " + fiche.name}>
         {onglets.map(({ id, label }) => <a key={id} href={"#" + id} aria-current={vu === id ? "true" : undefined}
           onClick={event => { event.preventDefault(); aller(id); }}>{label}</a>)}
+        {!enTete && <AppAction id={fiche.id} className="fiche-bouton fiche-bouton--miel fiche-nav__action" />}
       </nav>
       : <div id="fiche-onglets" className="fiche-nav" role="tablist" aria-label={"Rubriques de la fiche de " + fiche.name} tabIndex={-1}>
         {onglets.map(({ id, label }, i) => <button key={id} id={"onglet-" + id} type="button" role="tab" aria-selected={onglet === id}
@@ -491,6 +502,7 @@ export function FicheLieu({ fiche, forme = "suite", onRetry }: { fiche: FicheDat
             setOnglet(next);
             document.getElementById("onglet-" + next)?.focus();
           }}>{label}</button>)}
+        {!enTete && <AppAction id={fiche.id} className="fiche-bouton fiche-bouton--miel fiche-nav__action" />}
       </div>}
 
     {forme === "onglets" && panel("apercu", <>

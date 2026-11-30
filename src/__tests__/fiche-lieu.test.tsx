@@ -205,6 +205,9 @@ describe("Fiche d'un lieu presque vide", () => {
     for (const invite of ["Donne le 1er avis", "À toi de dire ce qu’on y mange", "La 1re photo est pour toi", "Adresse : à toi de la dire", "Horaires : à toi de les dire"])
       expect(screen.getAllByText(invite)).toHaveLength(1);
     expect(screen.queryByText(/à venir|aucun avis|pas encore/i)).toBeNull();
+    // Les invitations ne répètent pas l'action : elle n'existe qu'une fois par affichage
+    // (en-tête sur ordinateur, barre du bas sur téléphone ; la feuille de style montre l'une ou l'autre).
+    expect(screen.getAllByRole("link", { name: "Télécharger SPAWT" })).toHaveLength(2);
     // Mêmes rubriques que pour un lieu riche.
     expect(within(screen.getByRole("navigation", { name: /Rubriques/ })).getAllByRole("link").map(link => link.textContent))
       .toEqual(["Aperçu", "Avis", "Menu", "Photos", "Infos pratiques"]);

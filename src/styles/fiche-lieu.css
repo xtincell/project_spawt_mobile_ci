@@ -248,7 +248,6 @@
 .fiche-invitation__patte { width: 28px; height: 28px; color: var(--fiche-miel); }
 .fiche-invitation__titre { color: var(--fiche-vert-encre); font: 700 22px/1.15 var(--font-display); }
 .fiche-invitation__texte { max-width: 46ch; color: var(--fiche-encre); font: 400 15px/1.55 var(--font-body); }
-.fiche-invitation__action { margin-top: 8px; }
 .fiche-invitation--compacte .fiche-invitation__titre { font-size: 18px; }
 .fiche-invitation--compacte .fiche-invitation__patte { display: none; }
 
@@ -259,8 +258,7 @@
 .fiche-bande h3 { color: var(--blanc-pur); }
 .fiche-bande .fiche-invitation__titre { color: var(--blanc-pur); }
 .fiche-bande .fiche-invitation__texte { color: var(--fiche-creme-texte); }
-.fiche-bande .fiche-invitation__action { border-color: var(--fiche-vert-filet); color: var(--fiche-creme-texte); }
-.fiche-bande .fiche-invitation__action:hover { background: var(--fiche-vert-rail); color: var(--fiche-creme-texte); }
+
 .fiche-bande__panne { font-size: 14px; }
 .fiche-bande__resume {
   display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; align-items: center;
@@ -471,7 +469,7 @@
 
 /* Sur téléphone, l'action principale vit dans la barre du bas : les invitations ne la répètent pas. */
 @media (max-width: 759px) {
-  .fiche-invitation__action { display: none; }
+  .fiche-nav .fiche-nav__action { display: none; }
   /* La page réserve la hauteur de la barre : elle ne cache jamais la fin du pied de page. */
   .accueil-layout:has(.fiche-dock) .site-footer { padding-bottom: 104px; }
 }
@@ -495,6 +493,13 @@
 
   .fiche-nav { margin-top: 24px; padding: 0; -webkit-mask-image: none; mask-image: none; }
   .fiche-nav > :last-child { margin-right: 0; }
+  /* L'action principale, à droite de la barre, une fois celle de l'en-tête sortie de l'écran. */
+  .fiche-nav { align-items: center; }
+  .fiche-nav .fiche-nav__action {
+    margin-left: auto; min-height: 44px; padding: 0 16px; border-radius: 14px;
+    background: var(--fiche-miel); color: var(--fiche-miel-encre); font-size: 15px;
+  }
+  .fiche-nav .fiche-nav__action:hover { background: var(--fiche-miel-clair); color: var(--fiche-miel-encre); }
   .fiche-section { padding: 0; }
   .fiche-bandeau { margin: 0; padding: 24px 28px 22px; border-radius: 16px; box-shadow: var(--fiche-ombre-2); }
   .fiche-bandeau h2 { font-size: 48px; }
