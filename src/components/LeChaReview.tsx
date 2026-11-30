@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useParams } from "react-router";
 import ApkDownload from "./ApkDownload";
 import TrouvailleCard, { PhotoCredit, type PlaceFacts, type Side } from "./TrouvailleCard";
@@ -49,7 +49,7 @@ function useDevExamples(slug: string) {
   return examples;
 }
 
-function PlacePanel({ place, reader }: { place: CommunityPlace; reader: boolean }) {
+function PlacePanel({ place, reader, entering, leaving, onLeft }: { place: CommunityPlace; reader: boolean; entering: boolean; leaving: boolean; onLeft: () => void }) {
   const [side, setSide] = useState<Side>(reader ? "verso" : "recto");
   const { facts, live } = useLiveData(place.id);
   const examples = useDevExamples(place.slug);
@@ -67,7 +67,8 @@ function PlacePanel({ place, reader }: { place: CommunityPlace; reader: boolean 
       card.current?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "nearest" });
     }
   }
-  return <div className="lecha-layout" data-place={place.slug}>
+  return <div className="lecha-layout" data-place={place.slug} data-entree={entering || undefined} data-sortie={leaving || undefined}
+    onAnimationEnd={event => { if (leaving && event.animationName === "lecha-sortie-carte") onLeft(); }}>
     <figure className="lecha-experience" data-shape={shape}>
       <div className="lecha-photo-frame">
         <img className="lecha-photo" src={media + place.meal.src} width={place.meal.width} height={place.meal.height}
@@ -94,17 +95,38 @@ function PlacePanel({ place, reader }: { place: CommunityPlace; reader: boolean 
 export function LeChaReview({ reader = false }: { reader?: boolean }) {
   const { slug } = useParams();
   const [selected, setSelected] = useState(0);
+  const [moved, setMoved] = useState<{ sens: 1 | -1 } | null>(null);
+  const [next, setNext] = useState<number | null>(null);
+  const leaveTimer = useRef<number>();
+  useEffect(() => () => window.clearTimeout(leaveTimer.current), []);
+  /** Le passage d'un lieu à l'autre se fait en deux temps, comme on change de carte sur une table :
+      l'ancien lieu s'efface dans le sens opposé au choix (0,19 s), puis le nouveau entre. Le bouton choisi
+      s'allume tout de suite. Mouvement réduit (ou pas de matchMedia, comme dans les tests) : changement immédiat. */
+  function choose(index: number) {
+    const from = next ?? selected;
+    if (index === from) return;
+    const sens = index > from ? 1 : -1;
+    setMoved({ sens });
+    const calm = !window.matchMedia || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.clearTimeout(leaveTimer.current);
+    if (calm) { setNext(null); setSelected(index); return; }
+    setNext(index);
+    // La sortie dure 0,21 s ; le minuteur ne sert que si l'animation ne va pas à son terme.
+    leaveTimer.current = window.setTimeout(() => arrive(index), 900);
+  }
+  function arrive(index: number) { window.clearTimeout(leaveTimer.current); setSelected(index); setNext(null); }
   const recognized = communityPlaces.find(p => p.slug === slug);
   const current = reader ? (recognized ?? communityPlaces[0]) : communityPlaces[selected];
   const Heading = reader ? "h1" : "h2";
   if (reader && slug && !recognized) return <section className="lecha"><h1>Adresse introuvable</h1><Link to="/#le-cha">Retrouver les trouvailles</Link></section>;
-  return <section id="le-cha" className="lecha" aria-labelledby="lecha-heading">
+  return <section id="le-cha" className="lecha" aria-labelledby="lecha-heading" style={{ "--sens": moved?.sens ?? 1 } as CSSProperties}>
     <div className="lecha-section-head">
       <Heading id="lecha-heading">{reader ? "L’avis sur " + current.name : "Les trouvailles de la Bande"}<b>.</b></Heading>
       {!reader && <div className="lecha-choices" role="group" aria-label="Choisir une adresse">
-        {communityPlaces.map((place, index) => <button key={place.id} type="button" aria-pressed={index === selected} onClick={() => setSelected(index)}><img width="36" height="36" src={media + place.front.src} alt="" loading="lazy" /><span>{place.name}</span></button>)}
+        {communityPlaces.map((place, index) => <button key={place.id} type="button" aria-pressed={index === (next ?? selected)} onClick={() => choose(index)}><img width="36" height="36" src={media + place.front.src} alt="" loading="lazy" /><span>{place.name}</span></button>)}
       </div>}
     </div>
-    <PlacePanel key={current.id} place={current} reader={reader} />
+    <PlacePanel key={current.id} place={current} reader={reader} entering={moved !== null} leaving={next !== null}
+      onLeft={() => { if (next !== null) arrive(next); }} />
   </section>;
 }

@@ -45,7 +45,7 @@ function Polaroid({ place, reviews, facts }: { place: CommunityPlace; reviews: R
     <div className="pola-drawer">
       <div className="pola-head" onClick={() => { if (!open) setOpen(true); }}>
         <span className="pola-grab" aria-hidden="true" />
-        <span className="pola-macaron" aria-hidden="true">{place.logo ? <img src={media + place.logo.src} alt="" /> : initial(place.name)}</span>
+        <span className="pola-macaron" data-fit={place.logo?.round ? "cover" : "contain"} aria-hidden="true">{place.logo ? <img src={media + place.logo.src} alt="" /> : initial(place.name)}</span>
         <button type="button" className="pola-toggle" aria-expanded={open} aria-controls={restId}
           aria-label={(open ? "Refermer les détails de " : "Voir les détails de ") + place.name}
           onClick={event => { event.stopPropagation(); setOpen(value => !value); }}>{open ? "Refermer" : "Détails"}{chevron}</button>
@@ -82,6 +82,10 @@ export default function TrouvailleCard({ place, reviews, facts, side, onSide, ap
   appHref: string; showApp: boolean; reader: boolean; giveHref: string;
 }) {
   const back = side === "verso";
+  // Le retournement n'est animé qu'après un vrai changement de face : à l'arrivée sur la page, la carte est posée.
+  const shownSide = useRef(side);
+  const turned = useRef(false);
+  if (shownSide.current !== side) { shownSide.current = side; turned.current = true; }
   const front = useRef<HTMLDivElement>(null);
   const reverse = useRef<HTMLDivElement>(null);
   const turnButton = useRef<HTMLButtonElement>(null);
@@ -91,7 +95,7 @@ export default function TrouvailleCard({ place, reviews, facts, side, onSide, ap
     if (reverse.current) reverse.current.inert = !back;
   }, [back]);
   const versoId = place.slug + "-avis";
-  return <article className="lecha-card" aria-label={"Carte de " + place.name} data-side={side}>
+  return <article className="lecha-card" aria-label={"Carte de " + place.name} data-side={side} data-turned={turned.current || undefined}>
     <div className="lecha-flip"
       onPointerDown={event => { swipe.current = { x: event.clientX, y: event.clientY }; }}
       onPointerCancel={() => { swipe.current = null; }}

@@ -24,8 +24,9 @@ export type CommunityPlace = {
   meal: Photo & { width: number; height: number };
   /** La photo du polaroïd : la devanture ou, à défaut, l’enseigne. Jamais la même image que `meal`. */
   cover: Photo & { fit: "cover" | "logo"; focus?: string };
-  /** Le macaron de la légende (logo sourcé). Sans logo, la légende montre l’initiale du lieu. */
-  logo?: Photo;
+  /** Le macaron de la légende (logo sourcé). Sans logo, la légende montre l’initiale du lieu.
+      `round` : un logo déjà rond (photo de profil) remplit le macaron ; sinon il y tient entier. */
+  logo?: Photo & { round?: boolean };
   /** La vignette des boutons de choix. */
   front: Photo; setting?: Photo;
   /** Les avis réels connus du site, du plus récent au plus ancien. */
@@ -43,6 +44,7 @@ export const communityPlaces: CommunityPlace[] = [
     description: "Café manga, bao burgers et bubble teas.",
     meal: { src: "lecha-table-960.webp", width: 960, height: 1280, alt: leCha.photoAlt, credit: "Photo de la visite" },
     cover: { src: "le-cha-devanture.webp", alt: leCha.frontAlt, credit: "Devanture fournie à SPAWT", fit: "cover", focus: "50% 30%" },
+    logo: { src: "le-cha-logo-profil.webp", alt: "", credit: "Le Chā · logo repris de l’app SPAWT", round: true },
     front: { src: "le-cha-devanture.webp", alt: leCha.frontAlt, credit: "Devanture fournie à SPAWT" },
     reviews: [{
       id: "le-cha-alexandre", author: leCha.author, stage: leCha.stage, avatar: "salut", score: 4,
