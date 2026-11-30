@@ -54,6 +54,9 @@ it.each(["facebook", "instagram"])("relie une arrivée %s au clic explicite et �
   expect(await within(dialog).findByText(code)).toBeVisible();
   expect(within(dialog).getByRole("link", {name:"Ouvrir SPAWT après installation"})).toHaveAttribute("href","https://spawt.online/reprendre/"+token);
   expect(actions.map(a=>a.p_action)).toEqual(["arrival","download_click"]);
+  // The browser downloads the APK itself: the page never pulls the file into memory.
+  expect(vi.mocked(fetch).mock.calls.some(([input]) => String(input).includes("/downloads/"))).toBe(false);
+  expect(within(dialog).getByText(/Le téléchargement a démarré/)).toBeVisible();
   expect(actions[1].p_visit_key).toBe(actions[0].p_visit_key);
   fireEvent.click(within(dialog).getByRole("button", {name:"Fermer"}));
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -99,7 +102,7 @@ it("laisse sélectionner le code quand le navigateur intégré refuse le presse-
   const field = await screen.findByRole("textbox", {name:"Code à copier"});
   expect(field).toHaveValue(code);
   expect(field).toHaveFocus();
-  expect(screen.getByText(/Dans le menu d’Instagram/)).toBeInTheDocument();
+  expect(screen.getByText(/Depuis Instagram, le téléchargement peut ne pas partir/)).toBeInTheDocument();
 });
 
 it("garde une source inconnue et l’APK disponible quand l’attribution est indisponible", async () => {
