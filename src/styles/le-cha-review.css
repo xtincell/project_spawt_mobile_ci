@@ -43,6 +43,8 @@
 .spawter-sticker__foot small { color: var(--ink-mute); font: 400 .74rem/1.3 var(--font-body); }
 .spawter-sticker__foot b { color: var(--vert-chat-profond); font: 700 .8rem/1.3 var(--font-body); white-space: nowrap; }
 .spawter-sticker.is-invite .spawter-sticker__name b { color: var(--noir); font-size: 1rem; }
+.spawter-sticker.is-invite .spawter-sticker__foot { justify-content: flex-end; }
+.spawter-sticker.is-invite .spawter-sticker__foot small { display: none; }
 /* Photo très large (Kaiten) : l’autocollant déborde sous la photo pour ne pas la recouvrir. */
 .lecha-experience[data-shape="wide"] .lecha-photo-frame { margin-bottom: 4.5rem; }
 .lecha-experience[data-shape="wide"] .spawter-sticker { bottom: 0; transform: translateY(58%) rotate(var(--tilt, -3deg)); }
