@@ -3,6 +3,7 @@ import type { CommunityPlace, Review } from "../lib/community-places";
 import { bandStats, formatScore, splitLead } from "../lib/trouvailles";
 
 const icons = "/brand/accueil/";
+const media = "/brand/editorial/";
 
 export function Avatar({ variant }: { variant: string }) {
   return <span className="lecha-avatar" data-variant={variant}><img src={icons + "avatar-moka-" + variant + ".webp"} alt="" width={40} height={40} loading="lazy" /></span>;
@@ -28,9 +29,13 @@ export function ReviewCard({ review }: { review: Review }) {
       {example && <span className="bande-example">Exemple</span>}
       {review.score !== null && <ScoreChip score={review.score} />}
     </header>
+    {/* La photo jointe par l’auteur, juste sous son nom : visible sans faire défiler l’avis. */}
+    {review.photos && review.photos.length > 0 && <ul className="bande-review__photos">{review.photos.map(photo =>
+      <li key={photo.src}><img src={media + photo.src} alt={photo.alt} loading="lazy" decoding="async" /></li>)}</ul>}
     <p className="bande-review__lead">{lead}</p>
     {rest && <p className="bande-review__rest">{rest}</p>}
-    {review.ratings.length > 0 && <dl className="bande-review__ratings">{review.ratings.map(({ label, value }) =>
+    {/* Une seule note détaillée répète la note de l’avis : on ne la montre qu’à partir de deux. */}
+    {review.ratings.length > 1 && <dl className="bande-review__ratings">{review.ratings.map(({ label, value }) =>
       <div key={label}><dt>{label}</dt><dd>{formatScore(value)}<span>/5</span></dd></div>)}</dl>}
     {review.tags.length > 0 && <ul className="bande-review__tags">{review.tags.map(tag => <li key={tag}>{tag}</li>)}</ul>}
     <small className="bande-review__source">{review.source.url
@@ -75,24 +80,28 @@ export default function BandeReviews({ place, reviews, headingId, giveHref, cred
   const team = reviews.length > 0 && reviews.every(review => review.source.kind === "team");
   const spawters = reviews.some(review => review.source.kind !== "external");
   return <div className="bande">
+    {/* En tête : l’identité du lieu, comme au recto, et la note générale en haut à droite. */}
+    <div className="bande-id">
+      <span className="bande-id__macaron" data-fit={place.logo?.round ? "cover" : "contain"} aria-hidden="true">
+        {place.logo ? <img src={media + place.logo.src} alt="" /> : place.name.charAt(0)}
+      </span>
+      <span className="bande-id__name"><strong>{place.name}</strong><small>{place.specialty} · {place.area}</small></span>
+      {stats.score !== null && <p className="bande-id__note" aria-label={`Note de la Bande : ${formatScore(stats.score)} sur 5, ${stats.count} avis`}>
+        <b aria-hidden="true">{formatScore(stats.score)}<small>/5</small></b><Stars value={stats.score} /></p>}
+    </div>
     <header className="bande-head">
-      <div>
-        <h3 id={headingId}>L’avis de la Bande<b>.</b></h3>
-        <span className="bande-count">{stats.count ? stats.count + " avis" : "Pas encore d’avis SPAWT"}
-          {team && " · coups de cœur de l’équipe"}
-          {examples > 0 && " · " + examples + (examples > 1 ? " exemples" : " exemple")}</span>
-      </div>
+      <h3 id={headingId}>L’avis de la Bande<b>.</b></h3>
+      <span className="bande-count">{stats.count ? stats.count + " avis" : "Pas encore d’avis SPAWT"}{team && " · coups de cœur de l’équipe"}
+        {examples > 0 && " · " + examples + (examples > 1 ? " exemples" : " exemple")}</span>
     </header>
+    {/* La ligne de la note porte la triple note (cuisine, expérience, déco) sur toute la largeur ;
+        « Ce qui revient » suit dessous. */}
     {stats.score !== null
       ? <div className="bande-summary">
-        <p className="bande-score"><b>{formatScore(stats.score)}</b><small>/5</small><Stars value={stats.score} /></p>
-        {stats.ratings.length > 0
-          ? <dl className="bande-bars">{stats.ratings.map(({ label, value }) => <div key={label}>
-            <dt>{label}</dt>
-            <dd><span className="bande-bar" aria-hidden="true"><i style={{ width: value / 5 * 100 + "%" }} /></span><b>{formatScore(value)}</b></dd>
-          </div>)}</dl>
-          : stats.tags.length > 0 && <div className="bande-trends"><span>Ce qui revient</span>
-            <ul>{stats.tags.map(({ label, count }) => <li key={label}>{label}{count > 1 && " · " + count}</li>)}</ul></div>}
+        {stats.ratings.length > 0 && <dl className="bande-triple">{stats.ratings.map(({ label, value }) =>
+          <div key={label}><dt>{label}</dt><dd>{formatScore(value)}<small>/5</small></dd></div>)}</dl>}
+        {stats.tags.length > 0 && <div className="bande-trends"><span>Ce qui revient</span>
+          <ul>{stats.tags.map(({ label, count }) => <li key={label}>{label}{count > 1 && " · " + count}</li>)}</ul></div>}
       </div>
       : <div className="bande-summary is-empty"><p className="bande-score"><b>À spawter</b></p>
         <p>Personne de la Bande n’a encore donné son avis sur {place.name}.</p></div>}

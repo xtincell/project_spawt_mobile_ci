@@ -80,6 +80,18 @@ describe("Les trouvailles de la Bande", () => {
     expect(within(verso(leCha)).getByText(/il faut parfois appeler pour commander/)).toBeVisible();
   });
 
+  it("garde au verso l’identité du lieu et la photo jointe à l’avis d’Alexandre", async () => {
+    show();
+    await flush();
+    const back = verso(slide(1, "Le Chā"));
+    const id = back.querySelector(".bande-id") as HTMLElement;
+    expect(id).toHaveTextContent("Le Chā");
+    expect(id).toHaveTextContent("Asian coffee house · Zone 4");
+    expect(id.querySelector("img")).toHaveAttribute("src", "/brand/editorial/le-cha-logo-profil.webp");
+    const alexandre = within(back).getByRole("article", { name: "Avis de Alexandre", hidden: true });
+    expect(alexandre.querySelector(".bande-review__photos img")).toHaveAttribute("src", "/brand/editorial/lecha-table-480.webp");
+  });
+
   it("n’a que deux actions sous la carte, un libellé chacune", async () => {
     show();
     await flush();

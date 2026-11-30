@@ -318,3 +318,40 @@
 .lecha .pola-photo > .bandeau .is-invite b { color: var(--or-clair); }
 .lecha .pola-head .bandeau .is-invite b { color: var(--vert-chat-profond); }
 .lecha .spawter-sticker__foot b { color: var(--vert-chat-profond); }
+
+/* Verso : l’identité du lieu en tête, et les photos jointes aux avis. */
+.bande-id { display: flex; align-items: center; gap: 12px; min-width: 0; padding-bottom: 12px; border-bottom: 1px solid var(--line-inverse); }
+.bande-id__macaron { flex: none; display: grid; place-items: center; box-sizing: border-box; width: 44px; height: 44px; overflow: hidden; border: 2px solid var(--blanc-casse); border-radius: 50%; background: var(--blanc-pur); color: var(--vert-chat-profond); font: 700 1.1rem/1 var(--font-display); }
+.bande-id__macaron img { width: 82%; height: 82%; object-fit: contain; }
+.bande-id__macaron[data-fit="cover"] img { width: 100%; height: 100%; object-fit: cover; }
+.bande-id__name { display: grid; gap: 2px; min-width: 0; }
+.lecha .bande-id__name strong { color: var(--blanc-casse); font: 700 1.3rem/1.05 var(--font-display); letter-spacing: -.01em; }
+.bande-id__name small { color: var(--or-clair); font: 700 .7rem/1.3 var(--font-body); letter-spacing: var(--ls-kicker); text-transform: uppercase; }
+.bande .bande-head { padding-top: 12px; }
+.bande .bande-head h3 { font-size: clamp(1.25rem, 1.7vw, 1.45rem); }
+.bande-review__photos { display: flex; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
+.bande-review__photos img { display: block; width: 88px; height: 88px; border-radius: 10px; object-fit: cover; }
+/* En tête du verso : identité à gauche, note générale en haut à droite. */
+.bande-id { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
+.bande-id__note { display: grid; justify-items: end; gap: 4px; margin: 0; }
+.lecha .bande-id__note b { color: var(--blanc-casse); font: 700 2rem/.9 var(--font-display); white-space: nowrap; }
+.bande-id__note b small { font: 700 .9rem/1 var(--font-display); }
+.bande-id__note .bande-stars { margin: 0; font-size: .72rem; letter-spacing: 1px; }
+.bande .bande-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; justify-content: flex-start; padding-bottom: 0; border-bottom: 0; }
+.bande .bande-head .bande-count { margin: 0; }
+/* La ligne de la note : la triple note, trois cases égales sur toute la largeur. */
+.bande .bande-summary { display: grid; grid-template-columns: 1fr; gap: 10px; padding: 12px 0; }
+.bande-triple { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 10px 0; border-block: 1px solid var(--line-inverse); }
+.bande-triple > div { display: grid; gap: 2px; justify-items: center; text-align: center; }
+.bande-triple > div + div { border-left: 1px solid var(--line-inverse); }
+.bande-triple dt { color: var(--on-dark-mute); font: 400 .74rem/1.2 var(--font-body); }
+.bande-triple dd { margin: 0; color: var(--blanc-casse); font: 700 1.5rem/1 var(--font-display); }
+.bande-triple dd small { font: 700 .78rem/1 var(--font-display); }
+.bande .bande-trends { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.bande .bande-trends > span { margin: 0 4px 0 0; }
+.bande .bande-trends ul { display: contents; }
+.bande .bande-trends li { padding: 4px 8px; font-size: .74rem; }
+.bande .bande-voices { padding: 10px 0 6px; }
+.bande-review__photos { margin: 10px 0 0; }
+.bande-review__photos li { flex: 1 1 0; }
+.bande-review__photos img { width: 100%; height: 96px; }

@@ -14,6 +14,8 @@ export type Review = {
   score: number | null; text: string;
   ratings: { label: string; value: number }[]; tags: string[];
   source: ReviewSource;
+  /** Les photos jointes par l’auteur, comme dans l’app. */
+  photos?: Photo[];
 };
 
 /** Les horaires au format de la base (`parsePlaceContact`), lundi en premier. */
@@ -42,17 +44,18 @@ export type CommunityPlace = {
   reviews: Review[];
 };
 
-/* Les avis de l’équipe. Les trois lieux sont des coups de cœur de l’équipe SPAWT ; chacun regarde une chose :
+/* Les avis de l’équipe. Chacun note son regard : ensemble, ils donnent la triple note cuisine, expérience, déco.
+   Les trois lieux sont des coups de cœur de l’équipe SPAWT ; chacun regarde une chose :
    Stéphanie la cuisine, Kidam l’expérience, Alexandre la déco. Stéphanie et Kidam ont confié la formulation
    de leurs avis à Alexandre (30/11/2026) ; ils les relisent, notes comprises, avant toute mise en ligne.
    Aucun avis d’une autre plateforme. */
 const team = { label: "Coup de cœur de l’équipe SPAWT", kind: "team" as const };
 const stephanie = (id: string, score: number, text: string, tags: string[]): Review =>
-  ({ id, author: "Stéphanie", stage: "Côté cuisine", avatar: "regale", score, text, ratings: [], tags, source: team });
+  ({ id, author: "Stéphanie", stage: "Côté cuisine", avatar: "regale", score, text, ratings: [{ label: "Cuisine", value: score }], tags, source: team });
 const kidam = (id: string, score: number, text: string, tags: string[]): Review =>
-  ({ id, author: "Kidam", stage: "Côté expérience", avatar: "ambiance", score, text, ratings: [], tags, source: team });
-const alexandre = (id: string, score: number, text: string, tags: string[]): Review =>
-  ({ id, author: "Alexandre", stage: "Côté déco", avatar: "salut", score, text, ratings: [], tags, source: team });
+  ({ id, author: "Kidam", stage: "Côté expérience", avatar: "ambiance", score, text, ratings: [{ label: "Expérience", value: score }], tags, source: team });
+const alexandre = (id: string, score: number, text: string, tags: string[], photos?: Photo[]): Review =>
+  ({ id, author: "Alexandre", stage: "Côté déco", avatar: "salut", score, text, ratings: [{ label: "Déco", value: score }], tags, source: team, ...(photos ? { photos } : {}) });
 
 const days = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
 
@@ -72,7 +75,8 @@ export const communityPlaces: CommunityPlace[] = [
     reviews: [
       stephanie("le-cha-stephanie", 5, "Des bao burgers au goût qui sort de l’ordinaire. Ça change de ce qu’on mange d’habitude à Abidjan. Et il y a assez de bubble teas pour revenir les goûter tous.", ["Goût original"]),
       kidam("le-cha-kidam", 4, "Un café où l’on prend son temps. Ambiance calme, parfaite pour un après-midi entre amis. Le service est discret : il faut parfois appeler pour commander.", ["Ambiance calme"]),
-      alexandre("le-cha-alexandre", 4, "Une déco manga qui a de la personnalité. Chaque coin a son univers, on a envie de tout prendre en photo.", ["Déco appréciée"]),
+      alexandre("le-cha-alexandre", 4, "Une déco manga qui a de la personnalité. Chaque coin a son univers, on a envie de tout prendre en photo.", ["Déco appréciée"],
+        [{ src: "lecha-table-480.webp", alt: leCha.photoAlt, credit: "Photo d’Alexandre, prise sur place" }]),
     ],
   },
   {
