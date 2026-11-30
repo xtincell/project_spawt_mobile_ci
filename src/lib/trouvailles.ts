@@ -1,13 +1,13 @@
 import backend from "./public-backend.json";
 import { parsePlaceContact, week } from "./place-details";
-import type { CommunityPlace, Review } from "./community-places";
+import type { Review } from "./community-places";
 
 /* Les trouvailles de la Bande : ce que la carte calcule à partir des vrais avis et de la base publique. */
 
-const counted = (review: Review) => review.source.kind === "spawt" || review.source.kind === "testimony";
+const counted = (review: Review) => review.source.kind === "spawt" || review.source.kind === "testimony" || review.source.kind === "team";
 const round1 = (value: number) => Math.round(value * 10) / 10;
 
-/** La note de la Bande : moyenne des avis SPAWT et témoignages montrés. Ni avis externe ni exemple n’y entre. */
+/** La note de la Bande : moyenne des avis SPAWT, témoignages et avis de l’équipe montrés. Ni avis externe ni exemple n’y entre. */
 export function bandStats(reviews: Review[]) {
   const own = reviews.filter(counted);
   const scored = own.flatMap(review => review.score === null ? [] : [review.score]);
@@ -31,7 +31,8 @@ export function splitLead(text: string) {
   return match ? { lead: match[1], rest: match[2] } : { lead: text.trim(), rest: "" };
 }
 
-/* ---------- Ouvert ou fermé, d’après les horaires de la base (heure d’Abidjan = UTC, sans heure d’été) ---------- */
+/* ---------- Ouvert ou fermé, d’après les horaires (heure d’Abidjan = UTC, sans heure d’été) ----------
+   La précision tient en deux lignes dans une case du bandeau : « jusqu’à 23 h », « ouvre à 18 h 30 », « demain à 12 h ». */
 type Hours = ReturnType<typeof parsePlaceContact>["hours"];
 const dayNames = Object.values(week); // lundi … dimanche
 const minutes = (clock: string) => Number(clock.slice(0, 2)) * 60 + Number(clock.slice(3, 5));
@@ -53,9 +54,9 @@ export function openingState(hours: Hours, now: Date) {
   for (let step = 1; step <= 7; step += 1) {
     const index = (todayIndex + step) % 7;
     const first = (byDay.get(dayNames[index]) ?? [])[0];
-    if (first) return { open: false, main: "Fermé", sub: "ouvre " + (step === 1 ? "demain" : dayNames[index].toLowerCase()) + " à " + clockLabel(first.open) };
+    if (first) return { open: false, main: "Fermé", sub: (step === 1 ? "demain" : dayNames[index].toLowerCase()) +" à " + clockLabel(first.open) };
   }
-  return { open: false, main: "Fermé", sub: "horaires à venir" };
+  return null;
 }
 
 export function hoursSummary(hours: Hours) {
@@ -67,6 +68,33 @@ export function hoursSummary(hours: Hours) {
 }
 
 export const formatXof = (value: number) => value.toLocaleString("fr-FR").replace(/\s/g, " ");
+
+/* ---------- Le budget en billets, à la place du ticket chiffré ---------- */
+export type Budget = 1 | 2 | 3 | 4;
+export const budgetLabels: Record<Budget, string> = { 1: "Petit budget", 2: "Budget moyen", 3: "Gros budget", 4: "Très gros budget" };
+export const budgetIcon = (level: Budget) => "/brand/budget/budget-" + level + ".webp";
+
+/* ---------- Le trajet depuis le visiteur, estimé comme sur la fiche de l’app ----------
+   Distance à vol d’oiseau majorée de 25 %, 4,5 km/h à pied, 25 km/h en voiture ; à pied tant que la marche reste
+   sous 15 min. Au-delà de 50 km, seule la distance est dite. */
+export type Point = { lat: number; lng: number };
+export function distanceKm(from: Point, to: Point) {
+  const rad = (value: number) => value * Math.PI / 180;
+  const arc = Math.sin(rad(to.lat - from.lat) / 2) ** 2 + Math.cos(rad(from.lat)) * Math.cos(rad(to.lat)) * Math.sin(rad(to.lng - from.lng) / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(Math.min(1, arc)));
+}
+export function distanceLabel(km: number) {
+  if (km < 1) return Math.max(50, Math.round(km * 1000 / 50) * 50) + " m";
+  const value = km < 10 ? (Math.round(km * 10) / 10).toLocaleString("fr-FR") : Math.round(km).toLocaleString("fr-FR");
+  return value.replace(/\s/g, " ") + " km";
+}
+export function trip(from: Point, to: Point) {
+  const km = distanceKm(from, to);
+  if (km > 50) return { mode: "far" as const, minutes: null, distance: distanceLabel(km) };
+  const walk = Math.max(1, Math.round(km * 1.25 * 60 / 4.5));
+  const drive = Math.max(1, Math.round(km * 1.25 * 60 / 25));
+  return walk <= 15 ? { mode: "walk" as const, minutes: walk, distance: distanceLabel(km) } : { mode: "drive" as const, minutes: drive, distance: distanceLabel(km) };
+}
 
 /* ---------- Avis publics de la base, lisibles sans connexion ---------- */
 const tagLabels: Record<string, string> = { a_refaire: "À refaire", ambiance_top: "Ambiance top", cher: "Cher" };
@@ -112,12 +140,5 @@ export async function loadPlaceFacts(placeId: string, signal: AbortSignal) {
   const rows = await readPublic("places", { select: "id,avg_ticket_xof,price_tier,hours", id: "eq." + placeId, is_published: "eq.true", limit: "1" }, signal);
   const row = Array.isArray(rows) ? rows.find(item => item && typeof item === "object" && (item as { id?: unknown }).id === placeId) : null;
   const contact = parsePlaceContact(row);
-  return { hours: contact.hours, ticket: contact.ticket };
-}
-
-/** Les avis à montrer : ceux de la base quand elle en a, sinon la copie du site ; au plus trois, exemples en dernier. */
-export function mergeReviews(place: CommunityPlace, live: Review[] | null, examples: Review[] = []) {
-  const real = live && live.length ? [...live, ...place.reviews.filter(review => review.source.kind !== "spawt")] : place.reviews;
-  const shown = real.slice(0, 3);
-  return [...shown, ...examples.slice(0, Math.max(0, 3 - shown.length))];
+  return { hours: contact.hours, ticket: contact.ticket, tier: contact.tier };
 }

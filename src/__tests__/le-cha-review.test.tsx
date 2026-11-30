@@ -4,17 +4,11 @@ import { MemoryRouter } from "react-router";
 import { LeChaReview } from "../components/LeChaReview";
 
 const kaitenId = "a1000000-0000-4000-8000-000000000001";
-const kaitenRows = [
-  { id: "r1", place_id: kaitenId, display_name: "Alexandre", stade: "touriste", note_globale: 5, tags: ["a_refaire"], texte_avis: "Le doyen du japonais à Abidjan, et ça se sent. Sushi et carpaccio au niveau." },
-  { id: "r2", place_id: kaitenId, display_name: "Alexandre", stade: "touriste", note_globale: 5, tags: ["ambiance_top", "cher"], texte_avis: "Lounge cigares, carte de whiskies japonais et de champagnes." },
-  { id: "r3", place_id: kaitenId, display_name: "Alexandre", stade: "touriste", note_globale: 4, tags: ["cher"], texte_avis: "La carte grimpe vite le soir. À midi, l’entrée-plat est une affaire." },
-];
 const kaitenHours = Object.fromEntries(["mon", "tue", "wed", "thu", "fri", "sat", "sun"].map(day => [day, [{ open: "11:00", close: "15:00" }, { open: "18:30", close: "23:00" }]]));
 
 function base(url: string) {
   const json = (body: unknown) => Promise.resolve(new Response(JSON.stringify(body), { status: 200 }));
   if (url.includes("/places?") && url.includes(kaitenId)) return json([{ id: kaitenId, avg_ticket_xof: 16750, price_tier: 3, hours: kaitenHours }]);
-  if (url.includes("/public_reviews?") && url.includes(kaitenId)) return json(kaitenRows);
   return json([]);
 }
 
@@ -24,11 +18,13 @@ afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.useRealTimers(
 const flush = () => act(async () => { await new Promise(resolve => setTimeout(resolve, 0)); });
 /** Une trouvaille du carrousel, par sa position et son nom. */
 const slide = (position: number, name: string) => screen.getByRole("group", { name: `${position} sur 3 : ${name}` });
+const recto = (root: HTMLElement) => root.querySelector(".lecha-recto") as HTMLElement;
 const verso = (root: HTMLElement) => root.querySelector(".lecha-verso") as HTMLElement;
+const show = (path = "/") => render(<MemoryRouter initialEntries={[path]}><LeChaReview /></MemoryRouter>);
 
 describe("Les trouvailles de la Bande", () => {
   it("présente les trois lieux en carrousel, un à la fois, avec les commandes « 1 / 3 ‹ › »", async () => {
-    render(<MemoryRouter><LeChaReview /></MemoryRouter>);
+    show();
     await flush();
     expect(slide(1, "Le Chā")).toBeVisible();
     expect(slide(2, "Kaiten")).toBeVisible();
@@ -36,88 +32,107 @@ describe("Les trouvailles de la Bande", () => {
     expect(screen.getByRole("button", { name: "Trouvaille précédente" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Trouvaille suivante" })).toBeEnabled();
     expect(screen.getByRole("status")).toHaveTextContent("Le Chā, trouvaille 1 sur 3");
-    fireEvent.click(screen.getByRole("button", { name: "Trouvaille suivante" }));
-    expect(screen.queryByRole("button", { name: "Le Chā" })).toBeNull();
   });
 
-  it("montre au recto la devanture en polaroïd, sans avis, et l’autocollant d’avis sur la grande photo", async () => {
-    render(<MemoryRouter><LeChaReview /></MemoryRouter>);
+  it("donne au recto le nom, le type et l’adresse en entier", async () => {
+    show();
+    await flush();
+    const leCha = recto(slide(1, "Le Chā"));
+    expect(within(leCha).getByRole("heading", { name: "Le Chā" })).toBeVisible();
+    expect(within(leCha).getByText("Asian coffee house")).toBeVisible();
+    expect(within(leCha).getByText("Rue Paul Langevin · Zone 4, Marcory")).toBeVisible();
+  });
+
+  it("montre trois avis de l’équipe par lieu, jamais d’avis d’une autre plateforme", async () => {
+    show();
+    await flush();
+    for (const [position, name] of [[1, "Le Chā"], [2, "Kaiten"], [3, "DipnDip"]] as const) {
+      const authors = within(verso(slide(position, name))).getAllByRole("article", { hidden: true }).map(card => card.getAttribute("aria-label"));
+      expect(authors).toEqual(["Avis de Stéphanie", "Avis de Kidam", "Avis de Alexandre"]);
+      expect(within(verso(slide(position, name))).getAllByText("Coup de cœur de l’équipe SPAWT")).toHaveLength(3);
+    }
+    expect(screen.queryByText(/Google/)).toBeNull();
+  });
+
+  it("aligne la note à visages sur le macaron ; la toucher fait monter les avis sur la photo", async () => {
+    show();
     await flush();
     const leCha = slide(1, "Le Chā");
-    expect(within(leCha).getAllByRole("img", { name: /sandwich grillé/ }).length).toBeGreaterThan(0);
-    expect(within(leCha).getByRole("img", { name: /devanture de Le Cha/ })).toBeVisible();
-    const [sticker] = within(leCha).getAllByRole("button", { name: /Avis de Alexandre, Touriste, 4 sur 5 : « Je mets 4,5\/5 à la cuisine/ });
-    expect(sticker).toHaveTextContent("Avis de spawter");
-    const recto = leCha.querySelector(".lecha-recto") as HTMLElement;
-    // Sur ordinateur, aucun avis sur le recto ; sur téléphone seulement, l’autocollant vient se poser sur la photo du recto.
-    expect(within(recto).getByText(/goût qui sort de l’ordinaire/).closest(".pola-overlay")).not.toBeNull();
-    expect(within(recto.querySelector(".pola-head") as HTMLElement).queryByText(/goût qui sort de l’ordinaire/)).toBeNull();
-    expect(within(recto).getByText("1 avis")).toBeVisible();
-    expect(within(recto).queryByRole("button", { name: /détails/ })).toBeNull();
-    expect(verso(leCha)).toHaveAttribute("aria-hidden", "true");
-    expect(screen.queryByText(/réactions de Moka/i)).toBeNull();
+    const note = within(leCha).getByRole("button", { name: /^Note de la Bande 4,3 sur 5, 3 avis/ });
+    expect(note).toHaveAttribute("aria-expanded", "false");
+    expect(note.querySelectorAll(".lecha-avatar")).toHaveLength(3);
+    const fil = leCha.querySelector(".pola-fil") as HTMLElement;
+    expect(fil).not.toHaveAttribute("data-open");
+    fireEvent.click(note);
+    expect(note).toHaveAttribute("aria-expanded", "true");
+    expect(fil).toHaveAttribute("data-open");
+    expect(within(fil).getAllByRole("button")).toHaveLength(3);
   });
 
-  it("n’a que deux actions sous la carte : lire les avis et voir la fiche", async () => {
-    render(<MemoryRouter><LeChaReview /></MemoryRouter>);
+  it("retourne la carte sur l’avis touché", async () => {
+    show();
     await flush();
-    const actions = slide(1, "Le Chā").querySelector(".lecha-actions") as HTMLElement;
+    const leCha = slide(1, "Le Chā");
+    fireEvent.click(within(leCha).getByRole("button", { name: /^Note de la Bande/ }));
+    fireEvent.click(within(leCha).getByRole("button", { name: /^Avis de Kidam, 4 sur 5 : Un café où l’on prend son temps\./ }));
+    expect(within(leCha).getByRole("article", { name: "Carte de Le Chā" })).toHaveAttribute("data-side", "verso");
+    expect(leCha.querySelector(".pola-fil")).not.toHaveAttribute("data-open");
+    expect(within(verso(leCha)).getByText(/il faut parfois appeler pour commander/)).toBeVisible();
+  });
+
+  it("n’a que deux actions sous la carte, un libellé chacune", async () => {
+    show();
+    await flush();
+    const leCha = slide(1, "Le Chā");
+    const actions = leCha.querySelector(".lecha-actions") as HTMLElement;
     expect(within(actions).getAllByRole("button").concat(within(actions).getAllByRole("link"))).toHaveLength(2);
     expect(within(actions).getByRole("link", { name: "Voir la fiche de Le Chā" })).toHaveAttribute("href", "/carte?lieu=ef8f3289-a9ca-56f0-899c-f95f93ee9c75");
-  });
-
-  it("retourne la carte vers « L’avis de la Bande » et revient à la photo par le même bouton", async () => {
-    render(<MemoryRouter><LeChaReview /></MemoryRouter>);
-    await flush();
-    const leCha = slide(1, "Le Chā");
-    fireEvent.click(within(leCha).getByRole("button", { name: "Lire les avis sur Le Chā" }));
+    fireEvent.click(within(actions).getByRole("button", { name: "Lire tous les avis sur Le Chā" }));
     expect(within(leCha).getByRole("article", { name: "Carte de Le Chā" })).toHaveAttribute("data-side", "verso");
-    expect(verso(leCha)).toHaveAttribute("aria-hidden", "false");
-    expect(within(verso(leCha)).getByRole("heading", { name: /L’avis de la Bande/ })).toBeVisible();
-    expect(within(verso(leCha)).getAllByText("Cuisine")[0]).toBeVisible();
-    expect(within(verso(leCha)).getByText(/peu livrés à nous-mêmes/)).toBeVisible();
-    expect(within(verso(leCha)).getByText("Témoignage confié à SPAWT")).toBeVisible();
-    expect(within(verso(leCha)).queryByRole("button", { name: /recto/i })).toBeNull();
-    fireEvent.click(within(leCha).getByRole("button", { name: "Voir la photo de Le Chā" }));
+    fireEvent.click(within(actions).getByRole("button", { name: "Voir la photo de Le Chā" }));
     expect(within(leCha).getByRole("article", { name: "Carte de Le Chā" })).toHaveAttribute("data-side", "recto");
-    fireEvent.click(within(leCha).getAllByRole("button", { name: /Avis de Alexandre/ })[0]);
-    expect(within(leCha).getByRole("article", { name: "Carte de Le Chā" })).toHaveAttribute("data-side", "verso");
   });
 
-  it("lit dans la base les avis, les horaires et le prix de Kaiten", async () => {
+  it("met dans le bandeau ouvert ou fermé, le budget en billets et le trajet", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-11-30T12:30:00Z")); // lundi, 12 h 30 à Abidjan
-    render(<MemoryRouter><LeChaReview /></MemoryRouter>);
+    show();
     await flush();
-    const kaiten = slide(2, "Kaiten");
-    expect(kaiten.querySelector(".pola-chip")).toHaveTextContent("Ouvert jusqu’à 15 h");
-    expect(kaiten.querySelector(".pola-price")).toHaveTextContent("Ticket moyen16 750XOF");
-    expect(within(kaiten).getByLabelText("Note de la Bande : 4,7 sur 5, 3 avis")).toBeVisible();
-    fireEvent.click(within(kaiten).getByRole("button", { name: "Lire les avis sur Kaiten" }));
-    expect(within(verso(kaiten)).getByText("3 avis")).toBeVisible();
-    expect(within(verso(kaiten)).getByText("Cher · 2")).toBeVisible();
-    expect(within(verso(kaiten)).getAllByRole("article")).toHaveLength(3);
-    expect(within(verso(kaiten)).getAllByText("Avis publié dans SPAWT")).toHaveLength(3);
+    const kaiten = slide(2, "Kaiten").querySelector(".pola-photo > .bandeau") as HTMLElement;
+    expect(kaiten).toHaveTextContent("Ouvert");
+    expect(kaiten).toHaveTextContent(/jusqu’à 15\sh/);
+    expect(within(kaiten).getByLabelText("Gros budget").querySelector("img")).toHaveAttribute("src", "/brand/budget/budget-3.webp");
+    expect(kaiten).not.toHaveTextContent("XOF");
+    expect(within(kaiten).getByRole("button", { name: "Calculer le trajet jusqu’à Kaiten depuis ma position" })).toBeEnabled();
+    // Le Chā : horaires de sa carte (fermé le lundi), budget inconnu.
+    const leCha = slide(1, "Le Chā").querySelector(".pola-photo > .bandeau") as HTMLElement;
+    expect(leCha).toHaveTextContent("Fermé");
+    expect(leCha).toHaveTextContent(/demain à 12\sh/);
+    expect(within(leCha).getByLabelText("Budget : à toi de le dire")).toBeVisible();
+    // DipnDip : ni horaires ni budget, une seule invitation.
+    const dipndip = slide(3, "DipnDip").querySelector(".pola-photo > .bandeau") as HTMLElement;
+    expect(within(dipndip).getAllByText("À toi de le dire")).toHaveLength(1);
+    expect(dipndip).toHaveTextContent("horaires et budget");
   });
 
-  it("garde les avis du site quand la base ne répond pas, et sépare les sources de DipnDip", async () => {
-    vi.stubGlobal("fetch", vi.fn(() => Promise.reject(new Error("hors ligne"))));
-    vi.spyOn(window.navigator, "userAgent", "get").mockReturnValue("Android");
-    render(<MemoryRouter><LeChaReview /></MemoryRouter>);
+  it("calcule le trajet quand le visiteur donne sa position", async () => {
+    const getCurrentPosition = vi.fn((done: PositionCallback) => done({ coords: { latitude: 5.2988917, longitude: -3.9867624 } } as GeolocationPosition));
+    vi.stubGlobal("navigator", { ...navigator, geolocation: { getCurrentPosition } });
+    show();
     await flush();
-    const kaiten = slide(2, "Kaiten");
-    fireEvent.click(within(kaiten).getByRole("button", { name: "Lire les avis sur Kaiten" }));
-    expect(within(verso(kaiten)).getAllByRole("article")).toHaveLength(3);
-    expect(within(verso(kaiten)).getByRole("link", { name: /Donne ton avis dans SPAWT/ }).getAttribute("href")).toContain("/reviews#Intent;");
-    const dipndip = slide(3, "DipnDip");
-    expect(within(dipndip).queryByRole("link", { name: /Pas encore d’avis de spawter/ })).toBeNull();
-    expect(within(dipndip).getByText("Donne le 1er avis")).toBeVisible();
-    expect(dipndip.querySelector(".pola-price")).toBeNull();
-    fireEvent.click(within(dipndip).getByRole("button", { name: "Lire les avis sur DipnDip" }));
-    expect(within(verso(dipndip)).getByText("Pas encore d’avis SPAWT")).toBeVisible();
-    expect(within(verso(dipndip)).getByRole("heading", { name: "Ce qu’on en dit ailleurs" })).toBeVisible();
-    expect(within(verso(dipndip)).getByRole("link", { name: /Résumé d’un avis Google/ })).toBeVisible();
-    expect(within(verso(dipndip)).getByRole("link", { name: /Donne ton avis dans SPAWT/ }).getAttribute("href")).toContain("85433084-a972-563c-b9d1-6fac34f776d9#Intent;");
+    fireEvent.click(within(slide(3, "DipnDip")).getByRole("button", { name: /^Calculer le trajet jusqu’à DipnDip/ }));
+    expect(getCurrentPosition).toHaveBeenCalledTimes(1);
+    expect(within(slide(3, "DipnDip")).getByLabelText(/^À 9 min à pied, 550\sm$/)).toBeVisible();
+    expect(within(slide(1, "Le Chā")).getByLabelText(/^À 4 min en voiture, 1,5\skm$/)).toBeVisible();
+  });
+
+  it("place le bandeau sous l’adresse avec ?bandeau=adresse", async () => {
+    show("/?bandeau=adresse");
+    await flush();
+    const leCha = slide(1, "Le Chā");
+    expect(leCha.querySelector(".pola-photo > .bandeau")).toBeNull();
+    expect(leCha.querySelector(".pola-head .bandeau")).not.toBeNull();
+    expect(document.getElementById("le-cha")).toHaveAttribute("data-bandeau", "adresse");
   });
 
   it("ouvre directement le verso du lien partagé et propose l’app à Android", async () => {
@@ -126,7 +141,7 @@ describe("Les trouvailles de la Bande", () => {
     await flush();
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("L’avis sur Le Chā");
     const leCha = document.getElementById("le-cha") as HTMLElement;
-    expect(within(verso(leCha)).getByText(/peu livrés à nous-mêmes/)).toBeVisible();
+    expect(within(verso(leCha)).getByText(/déco manga qui a de la personnalité/)).toBeVisible();
     expect(within(verso(leCha)).getByRole("link", { name: /Donne ton avis dans SPAWT/ }).getAttribute("href")).toContain("intent://spawt.online/ouvrir/avis/le-cha-alexandre");
   });
 });

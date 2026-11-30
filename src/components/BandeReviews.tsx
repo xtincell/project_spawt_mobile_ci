@@ -1,11 +1,11 @@
-import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import type { CommunityPlace, Review } from "../lib/community-places";
 import { bandStats, formatScore, splitLead } from "../lib/trouvailles";
 
 const icons = "/brand/accueil/";
 
 export function Avatar({ variant }: { variant: string }) {
-  return <span className="lecha-avatar"><img src={icons + "avatar-moka-" + variant + ".webp"} alt="" width={40} height={40} loading="lazy" /></span>;
+  return <span className="lecha-avatar" data-variant={variant}><img src={icons + "avatar-moka-" + variant + ".webp"} alt="" width={40} height={40} loading="lazy" /></span>;
 }
 
 export function ScoreChip({ score }: { score: number }) {
@@ -41,8 +41,10 @@ export function ReviewCard({ review }: { review: Review }) {
 /** Le dos de la carte : « L’avis de la Bande » de la fiche, en petit, et les paroles de spawters empilées.
     Chaque parole laisse toujours voir le haut de la suivante : on devine qu’il y en a d’autres.
     Pour revenir à la photo, un seul bouton, sous la carte (pas de second bouton « Recto » ici). */
-export default function BandeReviews({ place, reviews, headingId, giveHref, credits }: {
+export default function BandeReviews({ place, reviews, headingId, giveHref, credits, focus = null }: {
   place: CommunityPlace; reviews: Review[]; headingId: string; giveHref: string; credits: ReactNode;
+  /** L’avis touché sur le recto : la pile défile jusqu’à lui et le souligne un instant. */
+  focus?: { index: number; key: number } | null;
 }) {
   const stats = bandStats(reviews);
   // La hauteur visible de la pile, mesurée : chaque parole s’arrête 56 px avant le bas pour laisser voir la suivante.
@@ -57,13 +59,27 @@ export default function BandeReviews({ place, reviews, headingId, giveHref, cred
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
+  useEffect(() => {
+    const item = focus ? pile.current?.children[focus.index] as HTMLElement | undefined : undefined;
+    if (!item || !pile.current) return;
+    const calm = !window.matchMedia || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Le temps que la carte se retourne, puis la pile défile jusqu’à l’avis touché.
+    const wait = setTimeout(() => {
+      pile.current?.scrollTo?.({ top: item.offsetTop - 3, behavior: calm ? "auto" : "smooth" });
+      item.dataset.vise = "";
+    }, calm ? 0 : 420);
+    const done = setTimeout(() => { delete item.dataset.vise; }, 2200);
+    return () => { clearTimeout(wait); clearTimeout(done); };
+  }, [focus]);
   const examples = reviews.filter(review => review.source.kind === "example").length;
+  const team = reviews.length > 0 && reviews.every(review => review.source.kind === "team");
   const spawters = reviews.some(review => review.source.kind !== "external");
   return <div className="bande">
     <header className="bande-head">
       <div>
         <h3 id={headingId}>L’avis de la Bande<b>.</b></h3>
         <span className="bande-count">{stats.count ? stats.count + " avis" : "Pas encore d’avis SPAWT"}
+          {team && " · coups de cœur de l’équipe"}
           {examples > 0 && " · " + examples + (examples > 1 ? " exemples" : " exemple")}</span>
       </div>
     </header>
