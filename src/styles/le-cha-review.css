@@ -1,51 +1,69 @@
-/* Les trouvailles de la Bande : la grande photo (avec son autocollant d’avis), le polaroïd à tiroir au recto,
-   « L’avis de la Bande » au verso. Règles de la maquette SPAWT : coins 16, marges 16, pas 4/8/12/16/24,
-   Klinsman pour les mots forts (jamais en paragraphe, jamais sous 16 px), Gotham pour le reste. */
-.lecha { background: var(--reference-paper); color: var(--noir); padding: clamp(32px,4vw,70px) var(--marge, 5vw); scroll-margin-top: 12px; }
-.lecha-section-head, .lecha-layout { max-width: 1230px; margin-inline: auto; }
-.lecha-section-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 18px 32px; margin-bottom: clamp(22px, 3vw, 42px); }
+/* Les trouvailles de la Bande. Accueil : un carrousel, un lieu à la fois, le bout du suivant visible.
+   Ordinateur : la grande photo dans un cadre de taille fixe (avec l'autocollant d'avis) à côté de la carte.
+   Téléphone : la carte seule, qui porte la photo du plat et l'autocollant. Recto : un polaroïd ; verso : « L'avis de la Bande ».
+   Règles de la maquette SPAWT : coins 16, marges 16, pas 4/8/12/16/24, Klinsman pour les mots forts, Gotham pour le reste. */
+.lecha { --pad: max(var(--marge, 5vw), calc((100vw - 1230px) / 2)); --card-h: clamp(32rem, 44vw, 36rem); --slide-gap: clamp(24px, 3vw, 44px);
+  background: var(--reference-paper); color: var(--noir); padding: clamp(32px,4vw,70px) var(--pad); scroll-margin-top: 12px; }
+.lecha--carrousel { overflow: hidden; }
+.lecha-section-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 32px; margin-bottom: 8px; }
 .lecha h1,.lecha h2 { margin: 0; font: 700 clamp(36px,4.4vw,74px)/1 var(--font-display); letter-spacing: -.04em; max-width: 16ch; }
 .lecha h1 b,.lecha h2 b { color: var(--reference-gold); }
-.lecha-choices { display: flex; flex-wrap: wrap; gap: 7px; }
-.lecha-choices button { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line-strong); padding: 4px 15px 4px 4px; background: transparent; color: var(--noir); cursor: pointer; border-radius: var(--r-pill); min-height: 44px; font: 600 .88rem/1.2 var(--font-body); }
-.lecha-choices span { white-space: nowrap; }
-.lecha-choices img { width: 36px; height: 36px; border-radius: 50%; object-fit: contain; background: var(--blanc-pur); }
-.lecha-choices button[aria-pressed=true] { color: var(--blanc-pur); background: var(--vert-chat-profond); border-color: var(--vert-chat-profond); }
-.lecha-layout { display: grid; grid-template-columns: minmax(0,1.22fr) minmax(0,.97fr); grid-template-areas: "experience review" "experience map"; grid-template-rows: 1fr auto; gap: 16px clamp(26px,4.6vw,72px); align-items: center; }
-.lecha-map-link { grid-area: map; justify-self: start; }
-.lecha-install { margin-top: 15px; }
+.lecha-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Les commandes « 1 / 3 ‹ › », les mêmes que les carrousels de l'app. */
+.lecha-nav { display: flex; align-items: center; gap: 8px; }
+.lecha-count { margin-right: 8px; color: var(--vert-chat-profond); font: 700 1rem/1 var(--font-body); letter-spacing: .04em; white-space: nowrap; }
+.lecha-count b { font-weight: 700; }
+.lecha-arrow { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 1.5px solid var(--vert-chat-profond); border-radius: 50%; background: transparent; color: var(--vert-chat-profond); cursor: pointer; }
+.lecha-arrow svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.lecha-arrow:hover:not(:disabled) { background: var(--vert-chat-profond); color: var(--blanc-casse); }
+.lecha-arrow:disabled { border-color: var(--line-strong); color: var(--line-strong); cursor: default; }
+
+/* Le rail : défilement natif avec accroche ; chaque lieu a la même largeur, le suivant dépasse au bord. */
+.lecha-rail { --slide-w: calc(var(--card-h) * .8 + var(--slide-gap) + 23rem);
+  display: flex; gap: var(--slide-gap); margin-inline: calc(var(--pad) * -1); padding: 16px var(--pad) 32px;
+  padding-inline-end: max(var(--pad), calc(100vw - var(--pad) - var(--slide-w)));
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--pad); scrollbar-width: none; }
+.lecha-rail::-webkit-scrollbar { display: none; }
+.lecha-slide { flex: 0 0 var(--slide-w); min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; transform-origin: left center; transition: opacity .35s ease, transform .35s ease; }
+.lecha-slide:not([data-actif]) { opacity: .42; transform: scale(.97); cursor: pointer; }
+.lecha-slide:not([data-actif]) .lecha-slide-inner { pointer-events: none; }
+
+/* Une trouvaille : cadre photo et carte de même hauteur, alignés en haut. */
+.lecha-layout { display: grid; grid-template-columns: auto minmax(19rem, 23rem); gap: var(--slide-gap); align-items: start; }
+.lecha--lecteur .lecha-layout { justify-content: center; margin-top: 24px; }
+.lecha-install { margin-top: 16px; }
 .lecha-local-dessert { flex-basis: 100%; padding-block: 6px; }
 
-/* ---------- Passage d'une trouvaille à l'autre ---------- */
-.lecha-layout[data-sortie] .lecha-experience { animation: lecha-sortie-photo .19s cubic-bezier(.4,0,1,1) forwards; }
-.lecha-layout[data-sortie] .lecha-card-wrap { animation: lecha-sortie-carte .19s .02s cubic-bezier(.4,0,1,1) forwards; }
-@keyframes lecha-sortie-photo { to { opacity: 0; transform: translateX(calc(var(--sens, 1) * -26px)) rotate(calc(var(--sens, 1) * -.8deg)) scale(.985); } }
-@keyframes lecha-sortie-carte { to { opacity: 0; transform: translateX(calc(var(--sens, 1) * -34px)) rotate(calc(var(--sens, 1) * -1.5deg)); } }
-.lecha-layout[data-entree] .lecha-photo-frame { animation: lecha-entree-photo .7s cubic-bezier(.2,.8,.2,1) backwards; }
-.lecha-layout[data-entree] .lecha-experience figcaption { animation: lecha-apparition .5s .18s ease-out backwards; }
-.lecha-layout[data-entree] .lecha-card { animation: lecha-entree-carte .75s .07s cubic-bezier(.2,.8,.2,1) backwards; }
-.lecha-layout[data-entree] .spawter-sticker { animation: lecha-pose-autocollant .6s .42s cubic-bezier(.2,.9,.3,1.2) backwards; }
-@keyframes lecha-entree-photo { from { opacity: 0; transform: translateX(calc(var(--sens, 1) * 30px)) rotate(calc(var(--sens, 1) * 1.2deg)) scale(.97); } }
-@keyframes lecha-entree-carte { from { opacity: 0; transform: translateX(calc(var(--sens, 1) * 44px)) translateY(8px) rotate(calc(var(--sens, 1) * 2deg)); } }
-@keyframes lecha-apparition { from { opacity: 0; } }
-@keyframes lecha-pose-autocollant {
-  0% { opacity: 0; transform: var(--pose, translateY(0)) translateY(-14px) scale(1.16) rotate(calc(var(--tilt, -3deg) + 8deg)); }
-  65% { opacity: 1; transform: var(--pose, translateY(0)) scale(.97) rotate(calc(var(--tilt, -3deg) - 1.5deg)); }
-  100% { opacity: 1; transform: var(--pose, translateY(0)) rotate(var(--tilt, -3deg)); }
-}
+/* ---------- La grande photo : un cadre de taille fixe, quel que soit le format de la photo ---------- */
+.lecha-experience { margin: 0; min-width: 0; }
+.lecha-photo-frame { position: relative; box-sizing: border-box; height: var(--card-h); aspect-ratio: 4 / 5; }
+.lecha-photo-box { position: relative; height: 100%; }
+.lecha-photo { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; border-radius: var(--r-l); }
+.lecha-legende, .lecha-sceau { display: none; }
+.lecha-experience figcaption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 16px 0 0; font: 500 .75rem/1.4 var(--font-body); color: var(--ink-soft); }
+.lecha-experience figcaption a,.bande-review__source a,.bande-foot small a { color: inherit; text-underline-offset: 2px; }
+/* Cadre « tirage » : bord blanc, bas plus large avec la légende, ruban adhésif, légère inclinaison. */
+[data-cadre="tirage"] .lecha-photo-frame { padding: 14px 14px 56px; border-radius: 6px; background: var(--blanc-pur);
+  box-shadow: 0 18px 34px rgba(31,77,57,.2), 0 3px 8px rgba(10,10,10,.12); transform: rotate(var(--cadre-tilt, -1deg)); }
+[data-cadre="tirage"] .lecha-photo { border-radius: 2px; }
+[data-cadre="tirage"] .lecha-photo-frame::before { content: ""; position: absolute; z-index: 3; top: -14px; left: 50%; width: 132px; height: 32px; margin-left: -66px;
+  background: rgba(232,213,160,.8); transform: rotate(-3deg); box-shadow: 0 1px 2px rgba(10,10,10,.08); }
+[data-cadre="tirage"] .lecha-legende { display: block; position: absolute; left: 14px; right: 14px; bottom: 16px; overflow: hidden; text-align: center; white-space: nowrap; text-overflow: ellipsis; color: var(--vert-chat-profond); font: 700 1.15rem/1.2 var(--font-display); }
+[data-cadre="tirage"] .lecha-experience figcaption > span:first-child { display: none; }
+[data-cadre="tirage"] .lecha-experience figcaption { justify-content: center; }
+/* Cadre « vert SPAWT » : bord vert à empreintes, sceau doré. */
+[data-cadre="vert"] .lecha-photo-frame { padding: 12px; border-radius: 26px; background: var(--vert-chat-profond) radial-gradient(circle at 12px 12px, rgba(232,213,160,.18) 2.5px, transparent 3px) 0 0 / 22px 22px;
+  box-shadow: 0 18px 34px rgba(31,77,57,.28); transform: rotate(calc(var(--cadre-tilt, -1deg) * .6)); }
+[data-cadre="vert"] .lecha-photo { border-radius: 16px; }
+[data-cadre="vert"] .lecha-sceau { display: grid; place-items: center; position: absolute; z-index: 3; top: -18px; right: -14px; width: 92px; height: 92px; border: 3px dashed rgba(31,77,57,.45); border-radius: 50%;
+  outline: 4px solid var(--or); background: var(--or); color: var(--vert-chat-profond); text-align: center; font: 700 .8rem/1.05 var(--font-display); transform: rotate(10deg); box-shadow: 0 6px 14px rgba(10,10,10,.2); }
 
-/* ---------- La grande photo et son autocollant ---------- */
-.lecha-experience { grid-area: experience; margin: 0; min-width: 0; }
-.lecha-photo-frame { position: relative; }
-.lecha-photo { display: block; width: 100%; height: auto; border-radius: var(--r-l); }
-.lecha-experience figcaption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 9px 0; font: 500 .75rem/1.4 var(--font-body); color: var(--ink-soft); }
-.lecha-experience figcaption a,.bande-review__source a,.pola-credit a,.bande-foot small a { color: inherit; text-underline-offset: 2px; }
-
-/* Penché, posé par-dessus la photo comme un commentaire sur une story ; un toucher retourne la carte. */
-.spawter-sticker { position: absolute; left: 6%; bottom: 9%; z-index: 2; box-sizing: border-box; display: grid; gap: 6px; width: min(21rem, 64%); padding: 12px 14px 10px; border: 1px solid var(--line); border-radius: 18px; background: var(--reference-paper); color: var(--noir); text-align: left; text-decoration: none; font: inherit; cursor: pointer;
-  box-shadow: 0 16px 36px rgba(10,10,10,.3), 0 2px 6px rgba(10,10,10,.16); transform: var(--pose, translateY(0)) rotate(var(--tilt, -3deg)); transform-origin: 20% 100%; transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s; }
+/* L'autocollant d'avis, penché, posé sur la photo comme un commentaire sur une story ; un toucher retourne la carte. */
+.spawter-sticker { position: absolute; left: 6%; bottom: 7%; z-index: 2; box-sizing: border-box; display: grid; gap: 6px; width: min(19rem, 80%); padding: 12px 14px 10px; border: 1px solid var(--line); border-radius: 18px; background: var(--reference-paper); color: var(--noir); text-align: left; text-decoration: none; font: inherit; cursor: pointer;
+  box-shadow: 0 16px 36px rgba(10,10,10,.3), 0 2px 6px rgba(10,10,10,.16); transform: rotate(var(--tilt, -3deg)); transform-origin: 20% 100%; transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s; }
 .spawter-sticker::after { content: ""; position: absolute; left: 30px; bottom: -8px; width: 16px; height: 16px; background: inherit; border: solid var(--line); border-width: 0 1px 1px 0; transform: rotate(45deg); }
-.spawter-sticker:hover { transform: var(--pose, translateY(0)) translateY(-3px) rotate(calc(var(--tilt, -3deg) * .4)); box-shadow: 0 20px 40px rgba(10,10,10,.32), 0 2px 6px rgba(10,10,10,.16); }
+.spawter-sticker:hover { transform: translateY(-3px) rotate(calc(var(--tilt, -3deg) * .4)); box-shadow: 0 20px 40px rgba(10,10,10,.32), 0 2px 6px rgba(10,10,10,.16); }
 .spawter-sticker:focus-visible { outline: 3px solid var(--or); outline-offset: 3px; }
 .spawter-sticker__who { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .spawter-sticker__who .lecha-avatar { width: 34px; height: 34px; }
@@ -63,25 +81,77 @@
 .spawter-sticker.is-invite .spawter-sticker__name b { color: var(--noir); font-size: 1rem; }
 .spawter-sticker.is-invite .spawter-sticker__foot { justify-content: flex-end; }
 .spawter-sticker.is-invite .spawter-sticker__foot small { display: none; }
-/* Photo très large (Kaiten) : l’autocollant déborde sous la photo pour ne pas la recouvrir. */
-.lecha-experience[data-shape="wide"] .lecha-photo-frame { margin-bottom: 4.5rem; }
-.lecha-experience[data-shape="wide"] .spawter-sticker { bottom: 0; --pose: translateY(58%); }
 
 /* ---------- La carte : un polaroïd au recto, « L’avis de la Bande » au verso ---------- */
-.lecha-card-wrap { grid-area: review; align-self: center; min-width: 0; }
-.lecha-card { --card-h: clamp(33rem, 46vw, 38rem); display: flex; flex-direction: column; min-width: 0; }
-.lecha-flip { position: relative; height: var(--card-h); perspective: 1600px; perspective-origin: 50% 40%; touch-action: pan-y; }
-/* L'ombre au sol : invisible au repos, elle s'élargit et pâlit quand la carte se soulève. */
+.lecha-card-wrap { min-width: 0; }
+.lecha-card { display: flex; flex-direction: column; min-width: 0; }
+.lecha-flip { position: relative; height: var(--card-h); perspective: 1600px; perspective-origin: 50% 40%; }
+.lecha-rotor { position: relative; z-index: 1; width: 100%; height: 100%; transform-style: preserve-3d; }
+.lecha-card[data-side="verso"] .lecha-rotor { transform: rotateY(180deg); }
+.lecha-plane { position: absolute; inset: 0; margin: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.lecha-plane[aria-hidden=true] { pointer-events: none; }
+.lecha-verso { transform: rotateY(180deg); }
+.lecha-card[data-turned][data-side="verso"] .lecha-rotor { animation: lecha-vers-verso .6s both; }
+.lecha-card[data-turned][data-side="recto"] .lecha-rotor { animation: lecha-vers-recto .6s both; }
+.lecha-card[data-turned][data-side="verso"] .lecha-flip::after { animation: lecha-ombre-a .6s both; }
+.lecha-card[data-turned][data-side="recto"] .lecha-flip::after { animation: lecha-ombre-b .6s both; }
+.lecha-card[data-turned][data-side="verso"] .lecha-plane::after { animation: lecha-ombrage-a .6s both; }
+.lecha-card[data-turned][data-side="recto"] .lecha-plane::after { animation: lecha-ombrage-b .6s both; }
+
+/* Deux actions seulement : retourner la carte, ouvrir la fiche du lieu. */
+.lecha-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+.lecha-turn,.lecha-open { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: var(--r-pill); font: 700 .9rem/1.2 var(--font-body); text-decoration: none; cursor: pointer; }
+.lecha-turn { border: 1.5px solid var(--vert-chat-profond); background: transparent; color: var(--vert-chat-profond); }
+.lecha-turn span { font-size: 1.1rem; }
+.lecha-turn:hover { background: var(--creme-sable); }
+.lecha-open { border: 1.5px solid var(--vert-chat-profond); background: var(--vert-chat-profond); color: var(--blanc-casse); }
+.lecha-open:hover { background: var(--noir); border-color: var(--noir); color: var(--blanc-casse); }
+.lecha-turn:focus-visible,.lecha-open:focus-visible,.lecha-arrow:focus-visible,.bande-foot a:focus-visible,.bande-pile:focus-visible { outline: 3px solid var(--or); outline-offset: 2px; }
+
+.lecha-avatar { position: relative; flex: none; width: 40px; height: 40px; background: var(--creme-sable); border-radius: 50%; overflow: hidden; }
+.lecha-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* Recto : la photo s’étire, la légende reste en bas ; le détail du lieu est dans sa fiche (pas de tiroir). */
+.pola { box-sizing: border-box; display: flex; flex-direction: column; height: 100%; padding: 8px 8px 0; overflow: hidden; border: 1px solid var(--line-strong); border-radius: 16px; background: var(--blanc-pur); box-shadow: var(--shadow-md); -webkit-tap-highlight-color: transparent; }
+.pola-photo { position: relative; flex: 1 1 auto; min-height: 64px; overflow: hidden; border-radius: 10px 10px 0 0; background: var(--vert-chat-profond); }
+.pola-photo > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.pola-photo > .pola-plat, .pola-overlay { display: none; }
+.pola-photo[data-fit="logo"] { background: var(--blanc-casse) var(--dots-encre); background-size: 14px 14px; }
+.pola-photo[data-fit="logo"] > .pola-cover { inset: 18% 14%; width: 72%; height: 64%; object-fit: contain; }
+.pola-chip { position: absolute; top: 12px; left: 12px; z-index: 1; display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 10px 0 8px; border-radius: 14px; background: rgba(10,10,10,.72); color: var(--blanc-casse); font: 400 .78rem/1 var(--font-body); white-space: nowrap; }
+.pola-chip i { width: 8px; height: 8px; border-radius: 50%; background: var(--vert-chat); box-shadow: 0 0 0 2px rgba(250,250,248,.5); }
+.pola-chip.is-closed i { background: var(--ambre); }
+.pola-chip b { font-weight: 700; }
+.pola-price { position: absolute; right: 12px; bottom: 12px; z-index: 1; display: grid; grid-template-columns: auto auto; align-items: end; column-gap: 4px; row-gap: 2px; margin: 0; padding: 8px 12px; border-radius: 12px; background: var(--blanc-pur); color: var(--vert-chat-profond); box-shadow: 0 4px 14px rgba(10,10,10,.28); }
+.pola-price small { grid-column: 1 / -1; color: var(--ink-soft); font: 500 .75rem/1.2 var(--font-body); }
+.pola-price b { font: 700 1.4rem/1 var(--font-display); white-space: nowrap; }
+.pola-price span { margin-bottom: 2px; font: 700 .75rem/1 var(--font-body); letter-spacing: .04em; }
+
+.pola-head { position: relative; z-index: 1; flex: none; display: grid; grid-template-columns: minmax(0,1fr) auto; column-gap: 12px; row-gap: 4px; padding: 0 8px 16px; background: var(--blanc-pur); }
+.pola-macaron { grid-column: 1; grid-row: 1; display: grid; place-items: center; width: 72px; height: 72px; margin-top: -40px; overflow: hidden; border: 3px solid var(--blanc-casse); border-radius: 50%; background: var(--vert-chat-profond); color: var(--or-clair); box-shadow: 0 3px 10px rgba(30,25,10,.2); font: 700 1.75rem/1 var(--font-display); }
+.pola-macaron img { width: 82%; height: 82%; object-fit: contain; }
+.pola-macaron[data-fit="cover"] img { width: 100%; height: 100%; object-fit: cover; }
+.pola-macaron:has(img) { background: var(--blanc-pur); }
+.pola-head h3 { grid-column: 1; grid-row: 2; margin: 8px 0 0; overflow: hidden; color: var(--noir); font: 700 clamp(1.9rem, 2.6vw, 2.3rem)/1.04 var(--font-display); letter-spacing: -.02em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+.pola-note { grid-column: 2; grid-row: 2; align-self: end; justify-self: end; display: inline-flex; align-items: baseline; gap: 3px; padding: 5px 10px; border-radius: 10px; background: var(--or-clair); color: var(--noir); font: 700 1.35rem/1 var(--font-display); white-space: nowrap; }
+.pola-note > span { align-self: center; color: var(--or-profond); font-size: .8rem; }
+.pola-note small { font: 500 .78rem/1 var(--font-body); }
+.pola-head:has(.pola-note.is-empty) :is(h3, .pola-kind) { grid-column: 1 / -1; }
+.pola-note.is-empty { grid-column: 1 / -1; grid-row: 4; justify-self: start; margin-top: 8px; padding: 8px 12px; border: 1px solid var(--vert-chat-profond); background: transparent; color: var(--vert-chat-profond); font: 700 .8rem/1.2 var(--font-body); }
+.pola-kind { grid-column: 1; grid-row: 3; overflow: hidden; color: var(--vert-chat-profond); font: 700 .75rem/1.3 var(--font-body); letter-spacing: var(--ls-kicker); text-transform: uppercase; text-overflow: ellipsis; white-space: nowrap; }
+.pola-count { grid-column: 2; grid-row: 3; justify-self: end; color: var(--vert-chat-profond); font: 700 .8rem/1.3 var(--font-body); white-space: nowrap; }
+
+/* L’ombre au sol du retournement et l’ombrage de la face qui se détourne. */
 .lecha-flip::after { content: ""; position: absolute; left: 10%; right: 10%; bottom: -18px; height: 36px; border-radius: 50%; background: radial-gradient(closest-side, rgba(10,10,10,.32), transparent); opacity: 0; pointer-events: none; }
 .lecha-rotor { position: relative; z-index: 1; width: 100%; height: 100%; transform-style: preserve-3d; }
-.lecha-card[data-turned][data-side="verso"] .lecha-rotor { animation: lecha-vers-verso .85s both; }
-.lecha-card[data-turned][data-side="recto"] .lecha-rotor { animation: lecha-vers-recto .85s both; }
-.lecha-card[data-turned][data-side="verso"] .lecha-flip::after { animation: lecha-ombre-a .85s both; }
-.lecha-card[data-turned][data-side="recto"] .lecha-flip::after { animation: lecha-ombre-b .85s both; }
+.lecha-card[data-turned][data-side="verso"] .lecha-rotor { animation: lecha-vers-verso .6s both; }
+.lecha-card[data-turned][data-side="recto"] .lecha-rotor { animation: lecha-vers-recto .6s both; }
+.lecha-card[data-turned][data-side="verso"] .lecha-flip::after { animation: lecha-ombre-a .6s both; }
+.lecha-card[data-turned][data-side="recto"] .lecha-flip::after { animation: lecha-ombre-b .6s both; }
 /* La face qui se détourne de la lumière s'assombrit un instant. */
 .lecha-plane::after { content: ""; position: absolute; inset: 0; z-index: 5; border-radius: 16px; background: linear-gradient(100deg, rgba(10,10,10,0) 15%, rgba(10,10,10,.3)); opacity: 0; pointer-events: none; }
-.lecha-card[data-turned][data-side="verso"] .lecha-plane::after { animation: lecha-ombrage-a .85s both; }
-.lecha-card[data-turned][data-side="recto"] .lecha-plane::after { animation: lecha-ombrage-b .85s both; }
+.lecha-card[data-turned][data-side="verso"] .lecha-plane::after { animation: lecha-ombrage-a .6s both; }
+.lecha-card[data-turned][data-side="recto"] .lecha-plane::after { animation: lecha-ombrage-b .6s both; }
 @keyframes lecha-vers-verso {
   0% { transform: translateZ(0) rotateY(0deg) rotateZ(0deg); animation-timing-function: cubic-bezier(.3,0,.6,.4); }
   14% { transform: translateZ(34px) rotateY(-7deg) rotateZ(.8deg); animation-timing-function: cubic-bezier(.35,.15,.25,1); }
@@ -100,90 +170,11 @@
 @keyframes lecha-ombre-b { 0%, 100% { opacity: 0; transform: scale(.9); } 55% { opacity: .55; transform: scale(1.08, .8); } }
 @keyframes lecha-ombrage-a { 0%, 100% { opacity: 0; } 45% { opacity: 1; } }
 @keyframes lecha-ombrage-b { 0%, 100% { opacity: 0; } 45% { opacity: 1; } }
-.lecha-card[data-side="verso"] .lecha-rotor { transform: rotateY(180deg); }
-.lecha-plane { position: absolute; inset: 0; margin: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.lecha-plane[aria-hidden=true] { pointer-events: none; }
-.lecha-verso { transform: rotateY(180deg); }
-
-.lecha-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; margin-top: 16px; }
-.lecha-turn,.lecha-open { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; font: 650 .84rem/1.3 var(--font-body); cursor: pointer; }
-.lecha-turn { padding: 4px 16px 4px 12px; border: 1.5px solid var(--vert-chat-profond); border-radius: var(--r-pill); background: transparent; color: var(--vert-chat-profond); }
-.lecha-turn:hover { background: var(--creme-sable); }
-.lecha-turn img { width: 21px; height: 21px; object-fit: contain; }
-.lecha-open { border-radius: var(--r-pill); padding: 9px 14px; color: var(--blanc-casse); background: var(--vert-chat-profond); text-decoration: none; }
-.lecha-open:hover { background: var(--noir); color: var(--blanc-casse); }
-.lecha-open img { filter: brightness(0) invert(1); }
-.lecha-turn:focus-visible,.lecha-open:focus-visible,.pola-cta:focus-visible,.pola-toggle:focus-visible,.bande-recto:focus-visible,.bande-foot a:focus-visible,.bande-pile:focus-visible { outline: 3px solid var(--or); outline-offset: 2px; }
-
-.lecha-avatar { position: relative; flex: none; width: 40px; height: 40px; background: var(--creme-sable); border-radius: 50%; overflow: hidden; }
-.lecha-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
-
-/* Recto : la photo s’étire, la légende reste en bas ; ouverte, la légende monte et la photo se resserre. */
-.pola { box-sizing: border-box; display: flex; flex-direction: column; height: 100%; padding: 8px 8px 0; overflow: hidden; border: 1px solid var(--line-strong); border-radius: 16px; background: var(--blanc-pur); box-shadow: var(--shadow-md); -webkit-tap-highlight-color: transparent; }
-.pola-photo { position: relative; flex: 1 1 auto; min-height: 64px; overflow: hidden; border-radius: 10px 10px 0 0; background: var(--vert-chat-profond); cursor: pointer; }
-.pola-photo > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
-.pola-photo[data-fit="logo"] { background: var(--blanc-casse) var(--dots-encre); background-size: 14px 14px; }
-.pola-photo[data-fit="logo"] > img { inset: 18% 14%; width: 72%; height: 64%; object-fit: contain; }
-.pola-chip { position: absolute; top: 12px; left: 12px; z-index: 1; display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 10px 0 8px; border-radius: 14px; background: rgba(10,10,10,.72); color: var(--blanc-casse); font: 400 .76rem/1 var(--font-body); white-space: nowrap; transition: opacity .2s; }
-.pola-chip i { width: 8px; height: 8px; border-radius: 50%; background: var(--vert-chat); box-shadow: 0 0 0 2px rgba(250,250,248,.5); }
-.pola-chip.is-closed i { background: var(--ambre); }
-.pola-chip b { font-weight: 700; }
-.pola-price { position: absolute; right: 12px; bottom: 12px; z-index: 1; display: grid; grid-template-columns: auto auto; align-items: end; column-gap: 4px; row-gap: 2px; margin: 0; padding: 8px 12px; border-radius: 12px; background: var(--blanc-pur); color: var(--vert-chat-profond); box-shadow: 0 4px 14px rgba(10,10,10,.28); transition: opacity .2s; }
-.pola-price small { grid-column: 1 / -1; color: var(--ink-soft); font: 500 .74rem/1.2 var(--font-body); }
-.pola-price b { font: 700 1.4rem/1 var(--font-display); white-space: nowrap; }
-.pola-price span { margin-bottom: 2px; font: 700 .68rem/1 var(--font-body); letter-spacing: .04em; }
-.pola-price.is-soon b { color: var(--ink-soft); font: 700 .85rem/1.3 var(--font-body); }
-.pola[data-open] :is(.pola-price, .pola-chip) { opacity: 0; pointer-events: none; }
-
-.pola-drawer { position: relative; z-index: 1; display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; background: var(--blanc-pur); }
-.pola-head { position: relative; display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; column-gap: 12px; row-gap: 4px; padding: 0 8px 16px; cursor: pointer; }
-.pola[data-open] .pola-head { cursor: auto; }
-.pola-grab { position: absolute; top: 8px; left: 50%; width: 36px; height: 4px; border-radius: 2px; background: var(--line-strong); transform: translateX(-50%); }
-.pola-macaron { grid-column: 1; grid-row: 1; display: grid; place-items: center; width: 72px; height: 72px; margin-top: -40px; overflow: hidden; border: 3px solid var(--blanc-casse); border-radius: 50%; background: var(--vert-chat-profond); color: var(--or-clair); box-shadow: 0 3px 10px rgba(30,25,10,.2); font: 700 1.75rem/1 var(--font-display); }
-.pola-macaron img { width: 82%; height: 82%; object-fit: contain; }
-.pola-macaron[data-fit="cover"] img { width: 100%; height: 100%; object-fit: cover; }
-.pola-macaron:has(img) { background: var(--blanc-pur); }
-.pola-toggle { grid-column: 2; grid-row: 1; align-self: start; display: inline-flex; align-items: center; gap: 4px; min-height: 40px; margin-right: -8px; padding: 0 8px; border: 0; background: none; color: var(--vert-chat-profond); font: 700 .78rem/1 var(--font-body); cursor: pointer; }
-.pola-icon { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.pola-toggle .pola-icon { transition: transform .3s; }
-.pola[data-open] .pola-toggle .pola-icon { transform: rotate(180deg); }
-.pola-head h3 { grid-column: 1; margin: 4px 0 0; overflow: hidden; color: var(--noir); font: 700 clamp(1.9rem, 2.6vw, 2.3rem)/1.04 var(--font-display); letter-spacing: -.02em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
-.pola-note { grid-column: 2; display: inline-flex; align-items: baseline; gap: 3px; justify-self: end; padding: 5px 10px; border-radius: 10px; background: var(--or-clair); color: var(--noir); font: 700 1.35rem/1 var(--font-display); white-space: nowrap; }
-.pola-note > span { align-self: center; color: var(--or-profond); font-size: .8rem; }
-.pola-note small { font: 500 .76rem/1 var(--font-body); }
-.pola-note.is-empty { border: 1px solid var(--line-strong); background: transparent; color: var(--ink-soft); font: 700 .78rem/1.3 var(--font-body); }
-.pola-kind { grid-column: 1; overflow: hidden; color: var(--vert-chat-profond); font: 700 .74rem/1.3 var(--font-body); letter-spacing: var(--ls-kicker); text-transform: uppercase; text-overflow: ellipsis; white-space: nowrap; }
-.pola-count { grid-column: 2; justify-self: end; color: var(--vert-chat-profond); font: 700 .8rem/1.3 var(--font-body); white-space: nowrap; }
-
-.pola-rest-wrap { display: grid; grid-template-rows: 0fr; flex: 0 1 auto; min-height: 0; transition: grid-template-rows .45s cubic-bezier(.22,1,.36,1); }
-.pola[data-open] .pola-rest-wrap { grid-template-rows: 1fr; }
-.pola-rest { min-height: 0; overflow: hidden; padding: 0 8px; opacity: 0; transition: opacity .2s; }
-.pola[data-open] .pola-rest { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; opacity: 1; transition: opacity .3s .12s; }
-.pola-desc { margin: 0; padding-top: 12px; border-top: 1px solid var(--line); font: 400 .95rem/1.5 var(--font-body); }
-.pola-facts { display: grid; gap: 8px; margin: 12px 0 0; padding: 12px 0 0; border-top: 1px solid var(--line); list-style: none; font: 400 .88rem/1.4 var(--font-body); }
-.pola-facts li { display: flex; align-items: flex-start; gap: 8px; }
-.pola-facts .pola-icon { width: 18px; height: 18px; margin-top: 1px; color: var(--vert-chat-profond); }
-.pola-facts b { font-weight: 700; }
-.pola-facts .is-open { color: var(--vert-chat-profond); }
-.pola-facts .is-closed { color: var(--erreur); }
-.pola-facts .is-soon, .pola-cost.is-soon b { color: var(--ink-soft); }
-.pola-cost { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--line); color: var(--vert-chat-profond); }
-.pola-cost small { flex-basis: 100%; color: var(--ink-soft); font: 500 .76rem/1.2 var(--font-body); }
-.pola-cost b { font: 700 1.45rem/1 var(--font-display); }
-.pola-cost.is-soon b { font: 700 .9rem/1.3 var(--font-body); }
-.pola-cost span { font: 700 .7rem/1 var(--font-body); letter-spacing: .04em; }
-.pola-credit { margin: 12px 0 0; color: var(--ink-mute); font: 400 .72rem/1.4 var(--font-body); }
-.pola-cta { display: flex; align-items: center; justify-content: center; min-height: 48px; margin: 12px 0 16px; border-radius: 14px; background: var(--vert-chat-profond); color: var(--blanc-casse); text-decoration: none; font: 700 .9rem/1.2 var(--font-body); }
-.pola-cta:hover { background: var(--noir); }
-
-/* Verso : le bloc « L’avis de la Bande » de la fiche ; les paroles de spawters s’empilent et défilent dans la carte. */
 .bande { box-sizing: border-box; display: flex; flex-direction: column; height: 100%; padding: 20px 20px 16px; overflow: hidden; border-radius: 16px; background: var(--vert-chat-profond); color: var(--blanc-casse); box-shadow: var(--shadow-md); }
 .bande-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line-inverse); }
 .bande-head h3 { margin: 0; font: 700 clamp(1.5rem, 2vw, 1.8rem)/1.05 var(--font-display); letter-spacing: -.02em; }
 .bande-head h3 b { color: var(--or); }
 .bande-count { display: block; margin-top: 4px; color: var(--on-dark-mute); font: 400 .8rem/1.3 var(--font-body); }
-.bande-recto { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border: 0; border-radius: var(--r-pill); background: rgba(250,250,248,.12); color: var(--blanc-casse); font: 700 .8rem/1 var(--font-body); cursor: pointer; }
-.bande-recto:hover { background: rgba(250,250,248,.22); }
 .bande-summary { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 16px; padding: 14px 0; }
 .bande-score { display: grid; grid-template-columns: auto auto; align-items: end; column-gap: 2px; margin: 0; }
 .bande-score b { font: 700 3.1rem/.9 var(--font-display); }
@@ -233,31 +224,45 @@
 .bande-foot a { color: var(--or-clair); font: 700 .88rem/1.3 var(--font-body); text-decoration: none; }
 .bande-foot a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
+/* La pile des paroles : chaque parole laisse voir le haut de la suivante (au moins 56 px), sans voile qui la cache. */
+.bande-pile { display: flex; flex-direction: column; -webkit-mask-image: none; mask-image: none; }
+.bande-pile > li { flex: none; }
+.bande-pile > li:not(:last-child) { max-height: calc(var(--pile-h, 100vh) - 56px); overflow: hidden; }
+.bande-pile .bande-review__rest { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+
+/* ---------- Téléphone : une carte par écran, qui porte la photo du plat et l’autocollant ---------- */
 @media (max-width:760px) {
-  .lecha { padding-inline: clamp(14px,4.5vw,30px); }
-  .lecha-section-head,.lecha-layout { max-width: 520px; }
-  .lecha-layout { grid-template-columns: 1fr; grid-template-rows: auto; grid-template-areas: "experience" "review" "map"; gap: 16px; }
-  .lecha-choices button { padding-right: 13px; }
-  .lecha-card { --card-h: 35rem; }
-  .spawter-sticker { left: 4%; width: min(20rem, 84%); }
-  /* Sur téléphone, toute photo plus large que haute laisse l’autocollant déborder dessous. */
-  .lecha-experience[data-shape="landscape"] .lecha-photo-frame { margin-bottom: 4.5rem; }
-  .lecha-experience[data-shape="landscape"] .spawter-sticker { bottom: 0; --pose: translateY(58%); }
+  .lecha { --pad: clamp(14px, 4.5vw, 30px); --card-h: clamp(28rem, calc(100svh - 15rem), 33rem); --slide-gap: 16px; }
+  .lecha-rail { --slide-w: calc(100vw - 2 * var(--pad) - 40px); padding-top: 12px; }
+  .lecha-slide:not([data-actif]) { opacity: .55; transform: scale(.97); }
+  .lecha-layout { display: block; }
+  .lecha--lecteur .lecha-layout { max-width: 26rem; margin-inline: auto; }
+  .lecha-experience { display: none; }
+  .pola-cover { display: none; }
+  .pola-photo[data-fit] > .pola-plat { display: block; }
+  .pola-photo[data-fit="logo"] { background: var(--vert-chat-profond); }
+  .pola-overlay { display: block; position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+  .pola-overlay .spawter-sticker { left: 10px; bottom: 60px; width: calc(100% - 20px); pointer-events: auto; }
+  .pola-price { top: 12px; bottom: auto; }
+  .lecha-actions { gap: 8px; }
+  .lecha-turn,.lecha-open { padding: 0 12px; font-size: .86rem; }
 }
 @media (max-width:359px) {
-  .lecha-card { --card-h: 33rem; }
   .bande { padding-inline: 14px; }
   .bande-summary { grid-template-columns: 1fr; gap: 10px; }
   .bande-score { grid-template-columns: auto auto 1fr; }
   .bande-stars { grid-column: auto; align-self: center; margin: 0 0 0 8px; }
   .pola-chip { top: 8px; left: 8px; }
-  .pola-price { right: 8px; bottom: 8px; padding: 6px 10px; }
+  .pola-price { right: 8px; padding: 6px 10px; }
   .pola-price b { font-size: 1.15rem; }
-  .lecha-actions { justify-content: center; }
+  .lecha-arrow { width: 44px; height: 44px; }
+  .pola-head h3 { font-size: 1.6rem; }
+  .lecha-turn,.lecha-open { gap: 6px; padding: 0 8px; font-size: .8rem; }
+  .spawter-sticker__foot small { display: none; }
+  .spawter-sticker__foot { justify-content: flex-end; }
+  .pola-chip-sub { display: none; }
 }
 @media (prefers-reduced-motion:reduce) {
-  .lecha-rotor, .pola-rest-wrap, .pola-rest, .pola[data-open] .pola-rest, .pola-toggle .pola-icon, .pola-price, .pola-chip, .spawter-sticker { transition: none; }
-  .lecha-card[data-turned] .lecha-rotor, .lecha-card[data-turned] .lecha-flip::after, .lecha-card[data-turned] .lecha-plane::after,
-  .lecha-layout[data-entree] :is(.lecha-photo-frame, .lecha-card, .spawter-sticker, figcaption),
-  .lecha-layout[data-sortie] :is(.lecha-experience, .lecha-card-wrap) { animation: none; }
+  .lecha-slide, .spawter-sticker { transition: none; }
+  .lecha-card[data-turned] .lecha-rotor, .lecha-card[data-turned] .lecha-flip::after, .lecha-card[data-turned] .lecha-plane::after { animation: none; }
 }

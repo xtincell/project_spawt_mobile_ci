@@ -40,7 +40,7 @@ const kaitenReview = (id: string, score: number, text: string, tags: string[]): 
 
 export const communityPlaces: CommunityPlace[] = [
   {
-    slug: "le-cha", id: leCha.placeId, name: leCha.name, address: "Marcory · Abidjan", specialty: "Asian coffee house",
+    slug: "le-cha", id: leCha.placeId, name: "Le Chā", address: "Marcory · Abidjan", specialty: "Asian coffee house",
     description: "Café manga, bao burgers et bubble teas.",
     meal: { src: "lecha-table-960.webp", width: 960, height: 1280, alt: leCha.photoAlt, credit: "Photo de la visite" },
     cover: { src: "le-cha-devanture.webp", alt: leCha.frontAlt, credit: "Devanture fournie à SPAWT", fit: "cover", focus: "50% 30%" },

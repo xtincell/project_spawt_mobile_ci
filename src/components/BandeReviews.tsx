@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import type { CommunityPlace, Review } from "../lib/community-places";
 import { bandStats, formatScore, splitLead } from "../lib/trouvailles";
 
@@ -38,11 +38,25 @@ export function ReviewCard({ review }: { review: Review }) {
   </article>;
 }
 
-/** Le dos de la carte : « L’avis de la Bande » de la fiche, en petit, et les paroles de spawters empilées. */
-export default function BandeReviews({ place, reviews, headingId, onRecto, giveHref, credits }: {
-  place: CommunityPlace; reviews: Review[]; headingId: string; onRecto: () => void; giveHref: string; credits: ReactNode;
+/** Le dos de la carte : « L’avis de la Bande » de la fiche, en petit, et les paroles de spawters empilées.
+    Chaque parole laisse toujours voir le haut de la suivante : on devine qu’il y en a d’autres.
+    Pour revenir à la photo, un seul bouton, sous la carte (pas de second bouton « Recto » ici). */
+export default function BandeReviews({ place, reviews, headingId, giveHref, credits }: {
+  place: CommunityPlace; reviews: Review[]; headingId: string; giveHref: string; credits: ReactNode;
 }) {
   const stats = bandStats(reviews);
+  // La hauteur visible de la pile, mesurée : chaque parole s’arrête 56 px avant le bas pour laisser voir la suivante.
+  const pile = useRef<HTMLOListElement>(null);
+  useLayoutEffect(() => {
+    const element = pile.current;
+    if (!element) return;
+    const measure = () => element.style.setProperty("--pile-h", element.clientHeight + "px");
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
   const examples = reviews.filter(review => review.source.kind === "example").length;
   const spawters = reviews.some(review => review.source.kind !== "external");
   return <div className="bande">
@@ -52,9 +66,6 @@ export default function BandeReviews({ place, reviews, headingId, onRecto, giveH
         <span className="bande-count">{stats.count ? stats.count + " avis" : "Pas encore d’avis SPAWT"}
           {examples > 0 && " · " + examples + (examples > 1 ? " exemples" : " exemple")}</span>
       </div>
-      <button type="button" className="bande-recto" onClick={onRecto} aria-label={"Revenir au recto de " + place.name}>
-        <span aria-hidden="true">↺</span> Recto
-      </button>
     </header>
     {stats.score !== null
       ? <div className="bande-summary">
@@ -73,7 +84,7 @@ export default function BandeReviews({ place, reviews, headingId, onRecto, giveH
       <h4>{spawters ? "Paroles de spawters" : "Ce qu’on en dit ailleurs"}</h4>
       <span>{reviews.length}</span>
     </div>
-    <ol className="bande-pile" tabIndex={0} aria-label={"Les avis sur " + place.name + ", à faire défiler"}>
+    <ol className="bande-pile" ref={pile} tabIndex={0} aria-label={"Les avis sur " + place.name + ", à faire défiler"}>
       {reviews.map(review => <li key={review.id}><ReviewCard review={review} /></li>)}
     </ol>
     <footer className="bande-foot">
