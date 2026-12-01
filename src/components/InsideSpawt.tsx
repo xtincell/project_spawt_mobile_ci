@@ -4,8 +4,8 @@ const art = "/brand/accueil/";
 const steps = [
   {
     action: "Accueil", title: "Où manger à Abidjan ?",
-    detail: "Feuillette les suggestions du jour ou choisis un mode, du repas rapide à la sortie en duo.",
-    screen: "app-accueil-59.webp", alt: "Accueil de SPAWT : cinq modes de découverte et la première des trois suggestions du jour.", icon: "etablissement",
+    detail: "Feuillette tes trois suggestions du jour : ouvert ou fermé, budget et trajet d’un coup d’œil, et les visages de la Bande qui en parlent.",
+    screen: "app-accueil-1201.webp", alt: "Accueil de SPAWT : la première des trois suggestions du jour, Le Chā, avec ouvert ou fermé, budget en billets, trajet et la note de la Bande.", icon: "etablissement",
   },
   {
     action: "Carte", title: "Une adresse près de toi.",
@@ -14,13 +14,13 @@ const steps = [
   },
   {
     action: "Fiche", title: "Fais connaissance avec le lieu.",
-    detail: "Retrouve le quartier, les horaires, le temps de trajet et le budget par personne. Les onglets mènent aux avis, au menu et aux photos.",
-    screen: "app-fiche-59.webp", alt: "Fiche d’un spawt, Sam’s : budget par personne, quartier, horaires et temps de trajet à pied.", icon: "commenter",
+    detail: "Retrouve le budget en billets, le quartier, les horaires et le temps de trajet. Les onglets mènent aux avis, au menu et aux photos, et « Spawt le ! » reste sous le pouce.",
+    screen: "app-fiche-1201.webp", alt: "Fiche d’un spawt, Sam’s : budget moyen en billets, quartier, horaires et temps de trajet à pied.", icon: "commenter",
   },
   {
     action: "Avis", title: "L’avis d’Alexandre, en détail.",
-    detail: "Dans l’onglet Avis de Le Cha, lis ce qu’il a goûté, regarde la photo de son assiette et ses notes pour la cuisine, le cadre et le service.",
-    screen: "app-avis-59.webp", alt: "Avis d’Alexandre sur Le Cha dans SPAWT, avec sa photo et ses trois notes : cuisine, cadre et service.", icon: "commenter",
+    detail: "Dans l’onglet Avis de Le Chā, lis ce qu’il a goûté, regarde la photo de son assiette et ses notes pour la cuisine, le cadre et le service.",
+    screen: "app-avis-1201.webp", alt: "Avis d’Alexandre sur Le Chā dans SPAWT : note 3,7 sur 5, cuisine 4, cadre 4, service 3, et la photo de son assiette.", icon: "commenter",
   },
   {
     action: "Menu", title: "Repère le plat qui te tente.",
