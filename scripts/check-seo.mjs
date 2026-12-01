@@ -6,8 +6,15 @@ const text = path => readFile("dist/" + path, "utf8");
 const origin = "https://spawt.online";
 const sitemap = new JSDOM(await text("sitemap.xml"), { contentType: "application/xml" }).window.document;
 const urls = Array.from(sitemap.querySelectorAll("loc"), node => node.textContent);
-assert.equal(new Set(urls).size, 10);
+const fiche = /^https:\/\/spawt\.online\/lieux\/[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/;
+const fiches = urls.filter(url => fiche.test(url));
+assert.equal(new Set(urls).size, urls.length);
+assert.equal(urls.length - fiches.length, 10);
 assert.ok(urls.includes(origin + "/restaurateurs"));
+// Fiches de lieux : prérendues depuis la base au build. Sans base joignable, le build continue sans elles.
+if (fiches.length) for (const id of ["ef8f3289-a9ca-56f0-899c-f95f93ee9c75", "a1000000-0000-4000-8000-000000000001", "85433084-a972-563c-b9d1-6fac34f776d9"])
+  assert.ok(fiches.includes(origin + "/lieux/" + id), "fiche manquante : " + id);
+else console.warn("⚠️  Aucune fiche de lieu dans le plan du site : la base était injoignable pendant le build.");
 const images = new Set();
 for (const url of urls) {
   const target = new URL(url);
@@ -35,13 +42,17 @@ for (const url of urls) {
     assert.ok(doc.querySelector('#root a[href="https://pro.spawt.online"]'));
     assert.ok(doc.querySelector('#root a[href^="mailto:"]'));
   }
+  if (fiche.test(url)) {
+    assert.match(doc.title, / · Adresse, horaires et avis \| SPAWT$/);
+    assert.equal(JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent)["@type"], "FoodEstablishment");
+  }
   if (path === "/") {
     assert.ok(doc.querySelector('#root a[href="/downloads/spawt-latest.apk"]'));
     assert.equal(JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent)["@type"], "SoftwareApplication");
   }
 }
 assert.equal(images.size, 4);
-for (const path of ["reprise.html", "404.html", "statut.html"]) {
+for (const path of ["reprise.html", "404.html", "statut.html", "lieux.html"]) {
   const doc = new JSDOM(await text(path)).window.document;
   assert.match(doc.querySelector("meta[name=robots]")?.content, /noindex/);
   assert.equal(doc.querySelector("link[rel=canonical]"), null);
@@ -53,4 +64,4 @@ for (const [filename, size] of [["favicon-48.png",48], ["favicon-192.png",192], 
 assert.ok((await readFile("dist/favicon.ico")).readUInt16LE(4) >= 3);
 assert.ok((await text("robots.txt")).includes("Sitemap: " + origin + "/sitemap.xml"));
 assert.ok(JSON.parse(await text(".well-known/assetlinks.json")).length);
-console.log("SEO · 10 URL indexables, 4 images de partage 1200×630, 3 pages privées/erreur et icônes vérifiées.");
+console.log(`SEO · 10 URL indexables et ${fiches.length} fiches de lieux, 4 images de partage 1200×630, 4 pages privées/erreur et icônes vérifiées.`);

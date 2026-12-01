@@ -127,4 +127,44 @@
   --ease: cubic-bezier(0.4, 0.2, 0.2, 1);
   --dur-fast: 0.1s;
   --dur-base: 0.2s;
+
+  /* ── Fiche d'un lieu (/lieux/…) ────────────────────
+     Reprise de la maquette validée « Fiche v2 » (27/11/2026) : vert de bandeau,
+     miel des boutons, papier crème des blocs. Contrastes vérifiés à 4,5:1 au
+     moins pour tout texte posé sur ces fonds. */
+  --fiche-fond: #f4f0e6;
+  --fiche-carte: #fffdf7;
+  --fiche-papier: #fffaf0;
+  --fiche-papier-prix: #f6ecd0;
+  --fiche-filet: #d8ccb1;
+  --fiche-filet-clair: #e9dfc8;
+  --fiche-vert: #193e31;
+  --fiche-vert-encre: #18392b;
+  --fiche-vert-ui: #24563f;
+  --fiche-vert-filet: #597363;
+  --fiche-vert-rail: #436452;
+  --fiche-vert-doux: #cfd8c8;
+  --fiche-encre: #2a3329;
+  --fiche-encre-douce: #5a6158;
+  --fiche-picto: #4d6650;
+  --fiche-miel: #eac36a;
+  --fiche-miel-clair: #f3d687;
+  --fiche-miel-encre: #16341f;
+  --fiche-sable: #faeac3;
+  --fiche-sable-filet: #e5c57c;
+  --fiche-sable-encre: #46320f;
+  --fiche-etoile: #c08a1e;
+  --fiche-ouvert: #1f5a3c;
+  --fiche-ferme: #8a4424;
+  --fiche-plus: #e4efe7;
+  --fiche-plus-encre: #204e38;
+  --fiche-moins: #f0dcca;
+  --fiche-moins-encre: #683e28;
+  --fiche-aujourdhui: #eaf2e6;
+  --fiche-creme-texte: #fffbeb;
+  --fiche-ombre-1: 0 1px 2px rgba(46, 36, 12, 0.05), 0 4px 14px rgba(46, 36, 12, 0.06);
+  --fiche-ombre-2: 0 2px 4px rgba(20, 40, 30, 0.1), 0 14px 30px rgba(20, 40, 30, 0.14);
+  --fiche-voile-photo: linear-gradient(to top, rgba(12, 24, 18, 0.4), rgba(12, 24, 18, 0));
+  --fiche-pastille-photo: rgba(14, 31, 23, 0.78);
+  --fiche-bouton-photo: rgba(255, 250, 238, 0.94);
 }

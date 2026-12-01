@@ -36,6 +36,12 @@ export const publicPages: PageMeta[] = [
   ...places,
   ...legalPages.map(([path, name, description]) => ({ path, title: name + " | SPAWT", description })),
 ];
+/** Fiche d'un lieu avant le chargement de ses données (le composant pose ensuite le titre exact, cf. ficheMeta). */
+export const ficheShellMeta: PageMeta = {
+  title: "Fiche d’un lieu à Abidjan | SPAWT",
+  description: "Adresse, horaires, menu et avis de la Bande : la fiche d’un lieu d’Abidjan sur SPAWT.",
+  noindex: true,
+};
 export const resumeMeta = { title: "Reprendre dans SPAWT", description: "Retrouve ton parcours dans l’application Android SPAWT.", noindex: true };
 export const missingMeta = { title: "Page introuvable | SPAWT", description: "Retrouve les bonnes adresses d’Abidjan sur SPAWT.", noindex: true };
 export function pageMeta(pathname: string): PageMeta {
@@ -43,6 +49,7 @@ export function pageMeta(pathname: string): PageMeta {
   if (path.startsWith("/reprendre/")) return resumeMeta;
   if (path === "/statut") return { title: "Statut des services | SPAWT", description: "Consulte l’état des services de SPAWT.", noindex: true };
   if (path === "/trouvailles/le-cha") return places[0];
+  if (/^\/lieux\/[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i.test(path)) return { ...ficheShellMeta, path, noindex: false };
   return publicPages.find(page => page.path === path) ?? missingMeta;
 }
 export const softwareApplication = {
