@@ -19,7 +19,7 @@ it("relie chaque geste de l’app à son aperçu et à son explication", () => {
   }
 });
 
-it("montre les sept écrans du build 59, à leur taille réelle", () => {
+it("montre les sept écrans de l’app, les plus récents, à leur taille réelle", () => {
   render(<InsideSpawt />);
   const choices = within(screen.getByRole("group", { name: "Parcourir les écrans de SPAWT" }));
   const fichiers = choices.getAllByRole("button").map((button) => {
@@ -29,7 +29,7 @@ it("montre les sept écrans du build 59, à leur taille réelle", () => {
     expect(image).toHaveAttribute("height", "1747");
     return image.getAttribute("src");
   });
-  expect(fichiers).toEqual(["accueil", "carte", "fiche", "avis", "menu", "selection", "envies"].map((nom) => `/brand/accueil/app-${nom}-59.webp`));
+  expect(fichiers).toEqual(["accueil-1201", "carte-59", "fiche-1201", "avis-1201", "menu-59", "selection-59", "envies-59"].map((nom) => `/brand/accueil/app-${nom}.webp`));
 });
 
 // Le 26/11/2026, la section ne menait nulle part. Le 30/11/2026, Alexandre
