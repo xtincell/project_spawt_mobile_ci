@@ -1,5 +1,6 @@
 import { useEffect, useState, type RefObject, type ReactNode } from 'react';
 import { loadPlaceContact, loadPlaceMenu, loadPractical, loadReviewStats } from '../lib/place-details';
+import { budgetIcon, budgetLabels } from '../lib/trouvailles';
 import type { PublicPlace } from '../lib/public-places';
 import '../styles/place-sheet.css';
 
@@ -117,9 +118,10 @@ export function PublicPlaceSheet({ place, detailRef, onClose, contactInfo, conta
         {sections.map(section => <div key={section.body}><h3>{section.title}</h3><p>{section.body}</p></div>)}
         <p className="place-sheet__note">Rédaction SPAWT · Vérifié le {formatDate(editorial.checkedOn)}</p>
       </div>}
-      {c && (c.ticket || c.tier) && <div className="place-sheet__section"><h3>Budget</h3>
-        {c.ticket && <p>Ticket moyen indicatif · <strong>{currency.format(c.ticket)}</strong></p>}
-        {c.tier && <p>Gamme de prix · {['Économique', 'Intermédiaire', 'Premium'][c.tier - 1]}</p>}</div>}
+      {/* Le budget en billets, comme dans l’app : plus de montant chiffré (décision du 30/11/2026). */}
+      {c?.tier && <div className="place-sheet__section"><h3>Budget</h3>
+        <p className="place-sheet__budget"><img src={budgetIcon(c.tier)} alt="" height={24} /><strong>{budgetLabels[c.tier]}</strong></p>
+        <p className="place-sheet__note">Par personne, hors boissons</p></div>}
       {!!c?.hours.length && <details className="place-sheet__section"><summary>Horaires</summary>
         <dl className="place-sheet__hours">{c.hours.map(({ day, intervals }) => <div key={day}><dt>{day}</dt><dd>
           {intervals.length ? intervals.map(({ open, close }) => open + ' – ' + close + (close < open ? ' (lendemain)' : '')).join(' / ') : 'Fermé'}</dd></div>)}</dl></details>}

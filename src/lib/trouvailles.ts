@@ -8,11 +8,15 @@ const counted = (review: Review) => review.source.kind === "spawt" || review.sou
 const round1 = (value: number) => Math.round(value * 10) / 10;
 
 /** La note de la Bande : moyenne des avis SPAWT, témoignages et avis de l’équipe montrés. Ni avis externe ni exemple n’y entre. */
+const tripleNote = ["Cuisine", "Cadre", "Service"];
+
 export function bandStats(reviews: Review[]) {
   const own = reviews.filter(counted);
   const scored = own.flatMap(review => review.score === null ? [] : [review.score]);
   const score = scored.length ? round1(scored.reduce((a, b) => a + b, 0) / scored.length) : null;
-  const labels = [...new Set(own.flatMap(review => review.ratings.map(rating => rating.label)))];
+  // Toujours dans l’ordre de l’app : cuisine, cadre, service, quel que soit l’ordre des avis.
+  const rank = (label: string) => { const i = tripleNote.indexOf(label); return i < 0 ? tripleNote.length : i; };
+  const labels = [...new Set(own.flatMap(review => review.ratings.map(rating => rating.label)))].sort((a, b) => rank(a) - rank(b));
   const ratings = labels.map(label => {
     const values = own.flatMap(review => review.ratings.filter(r => r.label === label).map(r => r.value));
     return { label, value: round1(values.reduce((a, b) => a + b, 0) / values.length) };
