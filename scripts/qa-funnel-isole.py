@@ -102,11 +102,12 @@ def database(args):
                 file(migration)
                 if migration.name.startswith("0002_"):
                     file(root/"seed/0001_seed_currencies_plans.sql")
-            for test in ("abidjan_pilot", "pilot_attribution", "confirmed_favorite"):
+            for test in ("abidjan_pilot", "pilot_attribution", "confirmed_favorite", "pilot_distribution"):
                 file(root/"tests"/(test+".sql"))
-            for version in ("0101_confirmed_favorite", "0100_pilot_attribution"):
+            versions = ("0100_pilot_attribution", "0101_confirmed_favorite", "0102_pilot_distribution")
+            for version in reversed(versions):
                 file(root/"migrations"/(version+".down.sql"))
-            for version in ("0100_pilot_attribution", "0101_confirmed_favorite"):
+            for version in versions:
                 file(root/"migrations"/(version+".sql"))
             yield sql
         finally:
@@ -250,6 +251,9 @@ def run(args):
         assert hashlib.sha256(body).digest()==hashlib.sha256(b"PK\x03\x04"+bytes(SIZE-4)).digest()
         results["Range local"]={"interruption":CUT,"total":len(body),"integrite":True}
         results["rapport final"]={k:report()[k] for k in ["active","viewers","savers","download_receipts","activation_rule"]}
+        distribution = {row["channel"]: row for row in report()["distribution_channels"]}
+        assert distribution["site_direct"]["favorite_adds"] == 3, distribution
+        results["distribution web liée"] = distribution["site_direct"]
         browser.close()
         server.shutdown()
     print(json.dumps(results,ensure_ascii=False,indent=2))
