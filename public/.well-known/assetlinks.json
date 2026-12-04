@@ -7,7 +7,10 @@
       "namespace": "android_app",
       "package_name": "com.upgraders.spawt",
       "sha256_cert_fingerprints": [
-        "6C:90:9B:F0:ED:DC:02:B8:B5:0A:0B:BD:C1:49:F5:DE:DA:87:10:3A:D1:8B:C9:FE:CC:66:3D:7E:F6:B5:2E:74"
+        "6C:90:9B:F0:ED:DC:02:B8:B5:0A:0B:BD:C1:49:F5:DE:DA:87:10:3A:D1:8B:C9:FE:CC:66:3D:7E:F6:B5:2E:74",
+        "48:C0:B8:DF:02:D5:B5:82:40:2A:CF:EA:F3:AB:65:6C:F0:7F:8D:A8:2B:5F:F8:60:4F:3F:C7:FA:F0:F1:71:26",
+        "AB:B1:A3:AE:C0:7F:00:8F:57:22:32:A4:9C:34:A6:0A:F4:6C:01:9E:68:35:D8:22:E6:21:90:BA:E8:70:9D:2A",
+        "AC:8B:30:FF:2C:FB:C9:9C:D4:A7:C0:4A:56:C0:F0:79:68:3F:58:99:36:B5:66:C2:60:EB:A9:B9:15:2B:D2:D0"
       ]
     }
   }
