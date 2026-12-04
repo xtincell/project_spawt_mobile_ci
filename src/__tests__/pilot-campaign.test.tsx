@@ -56,7 +56,7 @@ it.each(["facebook", "instagram"])("relie une arrivée %s au clic explicite et �
   expect(actions.map(a=>a.p_action)).toEqual(["arrival","download_click"]);
   // The browser downloads the APK itself: the page never pulls the file into memory.
   expect(vi.mocked(fetch).mock.calls.some(([input]) => String(input).includes("/downloads/"))).toBe(false);
-  expect(within(dialog).getByText(/Le téléchargement a démarré/)).toBeVisible();
+  expect(within(dialog).getByText(/Le fichier a été confié au navigateur/)).toBeVisible();
   expect(actions[1].p_visit_key).toBe(actions[0].p_visit_key);
   fireEvent.click(within(dialog).getByRole("button", {name:"Fermer"}));
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -84,7 +84,7 @@ it("transmet seulement le lien de campagne public à un autre téléphone", asyn
   cta.addEventListener("click", event => event.preventDefault());
   fireEvent.click(cta);
   const handoff = within(await screen.findByRole("dialog"));
-  expect(handoff.getByRole("img", {name:/QR code/})).toHaveAttribute("src", "/brand/install/qr-facebook.png");
+  expect(handoff.getByRole("img", {name:/QR code/})).toHaveAttribute("src", expect.stringMatching(/^data:image\/gif/));
   expect(handoff.queryByText(code)).toBeNull();
   fireEvent.click(handoff.getByRole("button", {name:"Copier le lien"}));
   expect(await handoff.findByText("Lien copié.")).toBeVisible();
@@ -105,7 +105,7 @@ it("laisse sélectionner le code quand le navigateur intégré refuse le presse-
   expect(screen.getByText(/Depuis Instagram, le téléchargement peut ne pas partir/)).toBeInTheDocument();
 });
 
-it("garde une source inconnue et l’APK disponible quand l’attribution est indisponible", async () => {
+it("garde le réseau explicite et l’APK disponible quand l’attribution est indisponible", async () => {
   clickStatus = 503;
   renderLanding("/?utm_source=facebook&utm_content=pancakes_v2#telecharger");
   expect(getHero().getByRole("heading",{name:"Ce soir, on mange où ?"})).toBeVisible();
@@ -113,7 +113,7 @@ it("garde une source inconnue et l’APK disponible quand l’attribution est in
   cta.addEventListener("click",event=>event.preventDefault());
   fireEvent.click(cta);
   const retry = await screen.findByRole("button",{name:"Retrouver mon code"});
-  expect(actions.map(a=>a.p_source)).toEqual(["unknown","unknown"]);
+  expect(actions.map(a=>a.p_source)).toEqual(["facebook","facebook"]);
   clickStatus = 200;
   fireEvent.click(retry);
   expect(await screen.findByText(code)).toBeVisible();

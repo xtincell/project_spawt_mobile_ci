@@ -4,6 +4,9 @@ import { usePilotJourney, validResumeToken } from "../lib/pilot-journey";
 import { installDevice } from "../lib/install-device";
 import "../styles/pilot-install.css";
 
+import { publicPilotLink } from "../lib/pilot-entry";
+import { CampaignQr } from "./CampaignQr";
+
 type Journey = ReturnType<typeof usePilotJourney>;
 
 function CopyValue({ value, kind }: { value: string; kind: "code" | "lien" }) {
@@ -25,13 +28,10 @@ function CopyValue({ value, kind }: { value: string; kind: "code" | "lien" }) {
 }
 
 function PhoneTransfer({ entry }: { entry: Journey["entry"] }) {
-  const params = entry.source === "unknown" ? "" : "?" + new URLSearchParams({
-    utm_source: entry.source, utm_medium: entry.medium, utm_campaign: entry.campaign, utm_content: entry.creative,
-  }).toString();
-  const publicLink = "https://spawt.online/" + params + "#telecharger";
+  const publicLink = publicPilotLink(entry);
   return <div className="pilot-transfer">
     <p>Scanne ce QR code avec l’appareil photo de ton téléphone Android.</p>
-    <img alt="QR code du téléchargement SPAWT" width="186" height="186" src={"/brand/install/qr-" + entry.source + ".png"} />
+    <CampaignQr entry={entry} size={186} alt="QR code du téléchargement SPAWT" />
     <CopyValue value={publicLink} kind="lien" />
   </div>;
 }

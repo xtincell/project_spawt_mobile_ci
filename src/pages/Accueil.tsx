@@ -3,6 +3,8 @@ import { LeChaReview } from "../components/LeChaReview";
 import { PilotResume } from "../components/PilotResume";
 import { usePilotJourney } from "../lib/pilot-journey";
 import { Link, useLocation, useNavigationType } from "react-router";
+import { CampaignQr } from "../components/CampaignQr";
+import { isBrunchOffer } from "../lib/pilot-entry";
 import ApkDownload from "../components/ApkDownload";
 import { installDevice } from "../lib/install-device";
 import { BrandLogo, logoForSite } from "../components/Layout";
@@ -58,9 +60,9 @@ function AccueilContent() {
     const frame = requestAnimationFrame(() => target.scrollIntoView({ block: "start", behavior: "instant" }));
     return () => cancelAnimationFrame(frame);
   }, [location.hash, location.key, navigation]);
-  const download = <ApkDownload className="accueil-apk" onDownload={journey.startDownload} transferPanel={transferPanel} />;
+  const download = <ApkDownload className="accueil-apk" onDownload={journey.startDownload} onReceived={journey.reportApkReceived} onStatus={journey.reportDownloadStatus} transferPanel={transferPanel} />;
   return <div className="accueil" id="contenu-accueil" tabIndex={-1}>
-    <div id="telecharger"><EveningHero initialSpot={journey.entry.source === "unknown" ? "marcory" : "in-concept"} download={download} /></div>
+    <div id="telecharger"><EveningHero initialSpot={isBrunchOffer(journey.entry) ? "in-concept" : "marcory"} download={download} /></div>
     {journey.clicked && <button className="pilot-code-return" onClick={() => journey.setShowResume(true)}>Retrouver mon code de reprise</button>}
     <PilotResume journey={journey} transferPanelRef={setTransferPanel} />
 
@@ -84,7 +86,7 @@ function AccueilContent() {
       </div>
       <div className="installer-options">
         {installDevice() === "desktop" && <figure className="installer-qr">
-          <img src={"/brand/install/qr-" + journey.entry.source + ".png"} width="132" height="132" alt="QR code vers le téléchargement sur Android" loading="lazy" />
+          <CampaignQr entry={journey.entry} size={132} alt="QR code vers le téléchargement sur Android" />
           <figcaption>Scanner avec ton Android</figcaption>
         </figure>}
         <div className="accueil-installer-action">{download}</div>

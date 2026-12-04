@@ -1,27 +1,23 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { campaignEntry, type Entry } from "./pilot-entry";
+export { campaignEntry } from "./pilot-entry";
 import backend from "./public-backend.json";
 
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 export const validResumeToken = (value: unknown): value is string => typeof value === "string" && uuid.test(value);
 const storageKey = "spawt.pilote.visite.v1";
 const week = 7 * 24 * 60 * 60 * 1000;
-type Entry = { source: "facebook" | "instagram" | "unknown"; campaign: string; creative: string; medium: string };
 type Receipt = { token: string; code: string; expires: number };
 type DownloadReceipt = { build:number; bytes:number };
-type Visit = { key: string; entry: Entry; started: number; clicked: boolean; receipt?: Receipt; completed?: DownloadReceipt };
+export type TransferStatus = "native_unmeasurable" | "interrupted" | "cancelled";
+type Observation = { build: number; status: TransferStatus };
+type Visit = { key: string; entry: Entry; started: number; clicked: boolean; receipt?: Receipt; completed?: DownloadReceipt; observations?: Observation[] };
 
-export function campaignEntry(search: string): Entry {
-  const params = new URLSearchParams(search);
-  const source = params.get("utm_source");
-  if ((source === "facebook" || source === "instagram") && params.get("utm_medium") === "paid_social"
-    && params.get("utm_campaign") === "abidjan_beta_20261204" && params.get("utm_content") === "pancakes_v2") {
-    return { source, campaign: "abidjan_beta_20261204", creative: "pancakes_v2", medium: "paid_social" };
-  }
-  return { source: "unknown", campaign: "", medium: "", creative: "" };
-}
-
-function store(visit: Visit) {
-  try { sessionStorage.setItem(storageKey, JSON.stringify(visit)); } catch { /* Restricted in-app storage. */ }
+function store(visit: Visit, replace = false) {
+  try {
+    const stored = JSON.parse(sessionStorage.getItem(storageKey) || "null");
+    if (replace || !stored || stored.key === visit.key) sessionStorage.setItem(storageKey, JSON.stringify(visit));
+  } catch { /* Restricted in-app storage. */ }
 }
 
 function visitKey(): string {
@@ -45,12 +41,13 @@ function validReceipt(receipt: Receipt) {
 function createVisit(entry: Entry): Visit {
   try {
     const old = JSON.parse(sessionStorage.getItem(storageKey) || "null") as Visit | null;
-    if (old && uuid.test(old.key) && old.entry?.source === entry.source && typeof old.clicked === "boolean"
+    if (old && uuid.test(old.key) && old.entry?.source === entry.source && old.entry.medium === entry.medium
+      && old.entry.campaign === entry.campaign && old.entry.creative === entry.creative && typeof old.clicked === "boolean"
       && typeof old.started === "number" && old.started <= Date.now() && old.started + week > Date.now()
       && (!old.receipt || (old.clicked && validReceipt(old.receipt)))) return { ...old, entry };
   } catch { /* Start afresh if the browser cannot restore the tab. */ }
   const visit = { key: visitKey(), started: Date.now(), entry, clicked: false };
-  store(visit);
+  store(visit, true);
   return visit;
 }
 
@@ -72,17 +69,26 @@ async function touch(visit: Visit, action: "arrival" | "download_click", signal:
 }
 
 async function flushApkReceipt(visit: Visit) {
-  const item=visit.completed;
-  if (!item || !visit.receipt || !validReceipt(visit.receipt)) return;
-  const control=new AbortController();
-  const timeout=window.setTimeout(()=>control.abort(),10_000);
-  try {
-    const result=await pilotRequest("pilot_download_received", {
-      p_visit_key:visit.key,p_build:item.build,p_bytes:item.bytes,
-    },control.signal);
-    if (result.ok && visit.completed===item) { delete visit.completed; store(visit); }
-  } catch { /* retry on reopening or recovering network */ }
-  finally { clearTimeout(timeout); }
+  if (!visit.receipt || !validReceipt(visit.receipt)) return;
+  const control = new AbortController();
+  const timeout = window.setTimeout(() => control.abort(), 10000);
+  async function send(name: string, fields: Record<string, unknown>, acknowledge: () => void) {
+    try {
+      const response = await pilotRequest(name, { p_visit_key: visit.key, ...fields }, control.signal);
+      if (response.ok) { acknowledge(); store(visit); }
+    } catch { /* Retry on reconnect or when the tab is reopened. */ }
+  }
+  const pending: Promise<void>[] = [];
+  const item = visit.completed;
+  if (item) pending.push(send("pilot_download_received", { p_build: item.build, p_bytes: item.bytes }, () => {
+    if (visit.completed === item) delete visit.completed;
+  }));
+  for (const observation of visit.observations ?? []) {
+    pending.push(send("pilot_download_status_v1", { p_build: observation.build, p_status: observation.status }, () => {
+      visit.observations = visit.observations?.filter(value => value !== observation);
+    }));
+  }
+  try { await Promise.all(pending); } finally { clearTimeout(timeout); }
 }
 
 export function usePilotJourney(search: string) {
@@ -136,6 +142,12 @@ export function usePilotJourney(search: string) {
     visit.completed={build,bytes};store(visit);
     void issue();
   }
-  return { reportApkReceived, entry: visit.entry, receipt: visit.receipt, error: errorVisit === visit, clicked: visit.clicked,
+  function reportDownloadStatus(build: number, status: TransferStatus) {
+    const pending = visit.observations ??= [];
+    if (!pending.some(item => item.build === build && item.status === status)) pending.push({ build, status });
+    store(visit);
+    void issue();
+  }
+  return { reportDownloadStatus, reportApkReceived, entry: visit.entry, receipt: visit.receipt, error: errorVisit === visit, clicked: visit.clicked,
     showResume: openVisit === visit, setShowResume, issue, startDownload };
 }
