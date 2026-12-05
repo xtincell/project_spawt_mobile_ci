@@ -75,7 +75,7 @@ export const formatXof = (value: number) => value.toLocaleString("fr-FR").replac
 
 /* ---------- Le budget en billets, à la place du ticket chiffré ---------- */
 export type Budget = 1 | 2 | 3 | 4;
-export const budgetLabels: Record<Budget, string> = { 1: "Petit budget", 2: "Budget moyen", 3: "Gros budget", 4: "Très gros budget" };
+export const budgetLabels: Record<Budget, string> = { 1: "Petit budget", 2: "Budget moyen", 3: "Gros budget", 4: "Budget de suspendu" };
 export const budgetIcon = (level: Budget) => "/brand/budget/budget-" + level + ".webp";
 
 /* ---------- Le trajet depuis le visiteur, estimé comme sur la fiche de l’app ----------
