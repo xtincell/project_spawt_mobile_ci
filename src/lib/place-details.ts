@@ -41,13 +41,22 @@ function money(value: unknown) {
   return typeof value === 'number' && Number.isSafeInteger(value) && value > 0 ? value : null;
 }
 
+/** Le budget en billets, avec les seuils de l’app (`app/src/lib/format-price.ts`) : un repas par personne, hors
+ *  boissons ; moins de 10 000, de 15 000, de 25 000 F CFA, puis la liasse (4e niveau, décidé le 02/12/2026). */
+export function budgetFromTicket(ticket: number | null): 1 | 2 | 3 | 4 | null {
+  if (ticket === null) return null;
+  return ticket < 10_000 ? 1 : ticket < 15_000 ? 2 : ticket < 25_000 ? 3 : 4;
+}
+
 export function parsePlaceContact(input: unknown) {
   const r = record(input);
   const cover = webUrl(r.cover_photo_url);
-  const tier = r.price_tier;
+  const declared = r.price_tier;
+  const ticket = money(r.avg_ticket_xof);
   return {
     phone: phone(r.phone), whatsapp: phone(r.whatsapp),
-    ticket: money(r.avg_ticket_xof), tier: tier === 1 || tier === 2 || tier === 3 ? tier : null,
+    // Le ticket relevé fixe le niveau ; à défaut, le niveau déclaré en base (1 à 4).
+    ticket, tier: budgetFromTicket(ticket) ?? (declared === 1 || declared === 2 || declared === 3 || declared === 4 ? declared : null),
     hours: openingHours(r.hours), menus: [...new Set(list(r.menu_urls).map(webUrl).filter((s): s is string => !!s))],
     cover: cover?.startsWith(backend.url + '/storage/v1/object/public/place-covers/') ? cover : null,
     editorial: parseEditorial(r.editorial_profile),

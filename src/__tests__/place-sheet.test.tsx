@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createRef } from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { PublicPlaceSheet } from '../components/PublicPlaceSheet';
-import { parseMenu, parsePlaceContact, parsePractical, parseReviewStats } from '../lib/place-details';
+import { budgetFromTicket, parseMenu, parsePlaceContact, parsePractical, parseReviewStats } from '../lib/place-details';
 import type { PublicPlace } from '../lib/public-places';
 
 const place: PublicPlace = { id: 'place1', name: 'Table du test', lat: 5.29, lng: -3.99,
@@ -20,8 +20,15 @@ function tables(data: Record<string, unknown>) {
 }
 
 describe('Fiche publique de lieu', () => {
+  it('dit le budget en billets avec les seuils de l’app, liasse comprise', () => {
+    expect([9999, 10000, 14999, 15000, 24999, 25000].map(n => budgetFromTicket(n))).toEqual([1, 2, 2, 3, 3, 4]);
+    expect(parsePlaceContact({ avg_ticket_xof: 26000, price_tier: 3 }).tier).toBe(4);
+    expect(parsePlaceContact({ price_tier: 4 }).tier).toBe(4);
+    expect(parsePlaceContact({ price_tier: 5 }).tier).toBeNull();
+  });
+
   it('conserve les contact et horaires valides sans déduire de fermeture pour les jours absents', () => {
-    expect(parsePlaceContact({phone: '07 01 02 03 04', whatsapp: '+225 01 02 03 04 05', avg_ticket_xof: 0, price_tier: 4,
+    expect(parsePlaceContact({phone: '07 01 02 03 04', whatsapp: '+225 01 02 03 04 05', avg_ticket_xof: 0, price_tier: 5,
       menu_urls: ['javascript:alert(1)', 'https://example.ci/menu'], cover_photo_url: 'https://other.ci/p.png',
       hours: {mon: [], tue: [{open: '10:00', close:'02:00'}], wed: [{open:'24:50',close:'12:00'}]} }))
       .toMatchObject({phone: '+2250701020304', whatsapp: '+2250102030405', ticket: null, tier: null, menus: ['https://example.ci/menu'],
@@ -50,7 +57,8 @@ describe('Fiche publique de lieu', () => {
     fireEvent.click(screen.getByText('Carte brunch'));
     expect(screen.getByText('Eggs Benedict')).toBeVisible();
     expect(screen.getByText(/Relevé le 22 octobre 2026/)).toBeVisible();
-    expect(screen.getByText(/Ticket moyen indicatif/)).toHaveTextContent(/15\s000/);
+    expect(screen.getByText('Gros budget')).toBeVisible();
+    expect(screen.queryByText(/Ticket moyen/)).toBeNull();
     expect(screen.getByText('Terrasse')).toBeVisible();
     fireEvent.click(screen.getByText('Avis de la Bande'));
     expect(screen.getByText('Cuisine · 4,5 / 5')).toBeVisible();

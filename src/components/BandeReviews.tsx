@@ -94,7 +94,7 @@ export default function BandeReviews({ place, reviews, headingId, giveHref, cred
       <span className="bande-count">{stats.count ? stats.count + " avis" : "Pas encore d’avis SPAWT"}{team && " · coups de cœur de l’équipe"}
         {examples > 0 && " · " + examples + (examples > 1 ? " exemples" : " exemple")}</span>
     </header>
-    {/* La ligne de la note porte la triple note (cuisine, expérience, déco) sur toute la largeur ;
+    {/* La ligne de la note porte la triple note (cuisine, cadre, service) sur toute la largeur ;
         « Ce qui revient » suit dessous. */}
     {stats.score !== null
       ? <div className="bande-summary">

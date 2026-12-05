@@ -8,11 +8,15 @@ const counted = (review: Review) => review.source.kind === "spawt" || review.sou
 const round1 = (value: number) => Math.round(value * 10) / 10;
 
 /** La note de la Bande : moyenne des avis SPAWT, témoignages et avis de l’équipe montrés. Ni avis externe ni exemple n’y entre. */
+const tripleNote = ["Cuisine", "Cadre", "Service"];
+
 export function bandStats(reviews: Review[]) {
   const own = reviews.filter(counted);
   const scored = own.flatMap(review => review.score === null ? [] : [review.score]);
   const score = scored.length ? round1(scored.reduce((a, b) => a + b, 0) / scored.length) : null;
-  const labels = [...new Set(own.flatMap(review => review.ratings.map(rating => rating.label)))];
+  // Toujours dans l’ordre de l’app : cuisine, cadre, service, quel que soit l’ordre des avis.
+  const rank = (label: string) => { const i = tripleNote.indexOf(label); return i < 0 ? tripleNote.length : i; };
+  const labels = [...new Set(own.flatMap(review => review.ratings.map(rating => rating.label)))].sort((a, b) => rank(a) - rank(b));
   const ratings = labels.map(label => {
     const values = own.flatMap(review => review.ratings.filter(r => r.label === label).map(r => r.value));
     return { label, value: round1(values.reduce((a, b) => a + b, 0) / values.length) };
@@ -71,7 +75,7 @@ export const formatXof = (value: number) => value.toLocaleString("fr-FR").replac
 
 /* ---------- Le budget en billets, à la place du ticket chiffré ---------- */
 export type Budget = 1 | 2 | 3 | 4;
-export const budgetLabels: Record<Budget, string> = { 1: "Petit budget", 2: "Budget moyen", 3: "Gros budget", 4: "Très gros budget" };
+export const budgetLabels: Record<Budget, string> = { 1: "Petit budget", 2: "Budget moyen", 3: "Gros budget", 4: "Budget de suspendu" };
 export const budgetIcon = (level: Budget) => "/brand/budget/budget-" + level + ".webp";
 
 /* ---------- Le trajet depuis le visiteur, estimé comme sur la fiche de l’app ----------
