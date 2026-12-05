@@ -40,22 +40,23 @@ export type CommunityPlace = {
   logo?: Photo & { round?: boolean };
   /** La vignette des boutons de choix. */
   front: Photo; setting?: Photo;
-  /** Les trois avis de l’équipe, un par membre : la cuisine, l’expérience, la déco. */
+  /** Les trois avis de l’équipe, un par membre : la cuisine, le cadre, le service. */
   reviews: Review[];
 };
 
-/* Les avis de l’équipe. Chacun note son regard : ensemble, ils donnent la triple note cuisine, expérience, déco.
+/* Les avis de l’équipe. Chacun note son regard : ensemble, ils donnent la triple note cuisine, cadre, service,
+   les mots de l’app et de la base (décision d’Alexandre du 03/12/2026, qui remplace « expérience » et « déco »).
    Les trois lieux sont des coups de cœur de l’équipe SPAWT ; chacun regarde une chose :
-   Stéphanie la cuisine, Kidam l’expérience, Alexandre la déco. Stéphanie et Kidam ont confié la formulation
+   Stéphanie la cuisine, Alexandre le cadre, Kidam le service. Stéphanie et Kidam ont confié la formulation
    de leurs avis à Alexandre (30/11/2026) ; ils les relisent, notes comprises, avant toute mise en ligne.
    Aucun avis d’une autre plateforme. */
 const team = { label: "Coup de cœur de l’équipe SPAWT", kind: "team" as const };
 const stephanie = (id: string, score: number, text: string, tags: string[]): Review =>
   ({ id, author: "Stéphanie", stage: "Côté cuisine", avatar: "regale", score, text, ratings: [{ label: "Cuisine", value: score }], tags, source: team });
 const kidam = (id: string, score: number, text: string, tags: string[]): Review =>
-  ({ id, author: "Kidam", stage: "Côté expérience", avatar: "ambiance", score, text, ratings: [{ label: "Expérience", value: score }], tags, source: team });
+  ({ id, author: "Kidam", stage: "Côté service", avatar: "ambiance", score, text, ratings: [{ label: "Service", value: score }], tags, source: team });
 const alexandre = (id: string, score: number, text: string, tags: string[], photos?: Photo[]): Review =>
-  ({ id, author: "Alexandre", stage: "Côté déco", avatar: "salut", score, text, ratings: [{ label: "Déco", value: score }], tags, source: team, ...(photos ? { photos } : {}) });
+  ({ id, author: "Alexandre", stage: "Côté cadre", avatar: "salut", score, text, ratings: [{ label: "Cadre", value: score }], tags, source: team, ...(photos ? { photos } : {}) });
 
 const days = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
 

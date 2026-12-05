@@ -32,10 +32,13 @@ describe("trouvailles", () => {
   it("donne trois avis de l’équipe à chaque lieu, un par regard", () => {
     for (const place of communityPlaces) {
       expect(place.reviews.map(r => [r.author, r.stage, r.source.kind])).toEqual([
-        ["Stéphanie", "Côté cuisine", "team"], ["Kidam", "Côté expérience", "team"], ["Alexandre", "Côté déco", "team"],
+        ["Stéphanie", "Côté cuisine", "team"], ["Kidam", "Côté service", "team"], ["Alexandre", "Côté cadre", "team"],
       ]);
     }
     expect(communityPlaces.map(place => bandStats(place.reviews).score)).toEqual([4.3, 4.7, 4.3]);
+    // La triple note dans l’ordre de l’app, quel que soit l’ordre des avis.
+    expect(communityPlaces.map(place => bandStats(place.reviews).ratings.map(r => r.label)))
+      .toEqual(communityPlaces.map(() => ["Cuisine", "Cadre", "Service"]));
   });
 
   it("estime le trajet comme la fiche de l’app : à pied sous 15 min, sinon en voiture", () => {
