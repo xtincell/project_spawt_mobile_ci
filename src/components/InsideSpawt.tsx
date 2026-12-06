@@ -14,18 +14,18 @@ const steps = [
   },
   {
     action: "Fiche", title: "Fais connaissance avec le lieu.",
-    detail: "Retrouve le budget en billets, le quartier, les horaires et le temps de trajet. Les onglets mènent aux avis, au menu et aux photos, et « Spawt le ! » reste sous le pouce.",
-    screen: "app-fiche-1201.webp", alt: "Fiche d’un spawt, Sam’s : budget moyen en billets, quartier, horaires et temps de trajet à pied.", icon: "commenter",
+    detail: "Retrouve le budget en billets, le quartier, les horaires, le temps de trajet et la note de la Bande. Les onglets mènent aux avis, au menu et aux photos, et « Spawt le ! » reste sous le pouce.",
+    screen: "app-fiche-0612.webp", alt: "Fiche d’un spawt, Le Chā : petit budget en billets, Zone 4, ouvert jusqu’à 22 h, à 6 min en voiture, et la note de la Bande, 3,7 sur 5.", icon: "commenter",
   },
   {
     action: "Avis", title: "L’avis d’Alexandre, en détail.",
     detail: "Dans l’onglet Avis de Le Chā, lis ce qu’il a goûté, regarde la photo de son assiette et ses notes pour la cuisine, le cadre et le service.",
-    screen: "app-avis-1201.webp", alt: "Avis d’Alexandre sur Le Chā dans SPAWT : note 3,7 sur 5, cuisine 4, cadre 4, service 3, et la photo de son assiette.", icon: "commenter",
+    screen: "app-avis-0612.webp", alt: "Avis d’Alexandre sur Le Chā dans SPAWT : note 3,7 sur 5, cuisine 4, cadre 4, service 3, et le début de son texte.", icon: "commenter",
   },
   {
     action: "Menu", title: "Repère le plat qui te tente.",
-    detail: "Parcours les plats par catégorie, du salé aux boissons, et retrouve le prix de chacun. Une recherche t’aide à trouver un plat précis.",
-    screen: "app-menu-59.webp", alt: "Menu de Le Cha dans SPAWT : catégories Salé, Sucré et Boissons, et plats avec leurs prix en F CFA.", icon: "menu",
+    detail: "Parcours les plats par catégorie, du salé aux boissons, avec le prix et la description de chacun.",
+    screen: "app-menu-0612.webp", alt: "Menu de Le Chā dans SPAWT : catégories Salé, Sucré et Boissons, et plats avec leurs prix en F CFA, comme le Tteokbokki à 5 500 F CFA.", icon: "menu",
   },
   {
     action: "Sélections", title: "Un carnet, puis ses adresses.",

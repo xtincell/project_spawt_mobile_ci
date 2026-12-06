@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useLocation, useParams } from "react-router";
 import ApkDownload from "./ApkDownload";
+import { placeSharePath } from "../lib/store-links";
 import TrouvailleCard, { PhotoCredit, type BandeauPlace, type PlaceFacts, type Side, type Visitor } from "./TrouvailleCard";
 import SpawterReviewSticker from "./SpawterReviewSticker";
 import { communityPlaces, type CommunityPlace } from "../lib/community-places";
@@ -87,7 +88,7 @@ function PlacePanel({ place, reader, bandeau, visitor }: { place: CommunityPlace
   const firstReal = reviews.find(review => review.source.kind !== "external" && review.source.kind !== "example") ?? null;
   const card = useRef<HTMLDivElement>(null);
   const giveHref = isAndroid() ? reviewLink(place) : reader ? "#installer" : "#telecharger";
-  const ficheHref = "/carte?lieu=" + place.id;
+  const ficheHref = placeSharePath(place.id);
   function showReviews() {
     setSide("verso");
     const box = card.current?.getBoundingClientRect();

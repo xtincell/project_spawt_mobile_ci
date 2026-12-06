@@ -98,7 +98,7 @@ describe("Les trouvailles de la Bande", () => {
     const leCha = slide(1, "Le Chā");
     const actions = leCha.querySelector(".lecha-actions") as HTMLElement;
     expect(within(actions).getAllByRole("button").concat(within(actions).getAllByRole("link"))).toHaveLength(2);
-    expect(within(actions).getByRole("link", { name: "Voir la fiche de Le Chā" })).toHaveAttribute("href", "/carte?lieu=ef8f3289-a9ca-56f0-899c-f95f93ee9c75");
+    expect(within(actions).getByRole("link", { name: "Voir la fiche de Le Chā" })).toHaveAttribute("href", "/lieu/ef8f3289-a9ca-56f0-899c-f95f93ee9c75");
     fireEvent.click(within(actions).getByRole("button", { name: "Lire tous les avis sur Le Chā" }));
     expect(within(leCha).getByRole("article", { name: "Carte de Le Chā" })).toHaveAttribute("data-side", "verso");
     fireEvent.click(within(actions).getByRole("button", { name: "Voir la photo de Le Chā" }));

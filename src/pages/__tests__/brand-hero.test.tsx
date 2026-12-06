@@ -63,7 +63,7 @@ describe("BrandHero — découverte sans perdre le téléchargement", () => {
     const hero = within(await screen.findByRole("region", { name: "Les spawts d’Abidjan" }));
     expect(hero.getByRole("heading", { level: 1, name: /ce soir, on mange où/i })).toBeVisible();
     expect(hero.getByRole("button", { name: "Afficher Villa le Prisé", pressed: true })).toBeVisible();
-    expect(hero.getByRole("link", { name: "Voir la fiche de Villa le Prisé" })).toHaveAttribute("href", "/carte?lieu=5fc3912f-d79a-5b6c-b263-2bfbaf2d820e");
+    expect(hero.getByRole("link", { name: "Voir la fiche de Villa le Prisé" })).toHaveAttribute("href", "/lieu/5fc3912f-d79a-5b6c-b263-2bfbaf2d820e");
 
     function checkDownloads() {
       const downloads = screen.getAllByRole("link", { name: "Télécharger l’APK" });
@@ -83,14 +83,19 @@ describe("BrandHero — découverte sans perdre le téléchargement", () => {
       fireEvent.click(hero.getByRole("button", {name: "Afficher " + name}));
       expect(hero.getByRole("button", {name: "Afficher " + name, pressed:true})).toBeVisible();
       expect(hero.getByRole("heading", {level: 1, name: title})).toBeVisible();
-      expect(hero.getByRole("link", {name: "Voir la fiche de " + name})).toHaveAttribute("href", "/carte?lieu=" + id);
+      expect(hero.getByRole("link", {name: "Voir la fiche de " + name})).toHaveAttribute("href", "/lieu/" + id);
       checkDownloads();
     }
 
     const legal = within(screen.getByRole("contentinfo"));
     expect(legal.getByRole("link", { name: "Supprimer mon compte" })).toHaveAttribute("href", "/legal/suppression-compte");
     expect(legal.getByRole("link", { name: "Confidentialité" })).toHaveAttribute("href", "/legal/confidentialite");
-    expect(screen.queryByRole("link", { name: /app store|google play/i })).not.toBeInTheDocument();
+    // Google Play en second choix, partout la même fiche ; pas d'App Store tant que l'app n'y est pas.
+    const play = screen.getAllByRole("link", { name: /google play/i });
+    expect(play.length).toBeGreaterThanOrEqual(3);
+    for (const link of play) expect(link.getAttribute("href")).toMatch(/^https:\/\/play\.google\.com\/store\/apps\/details\?id=com\.upgraders\.spawt&referrer=/);
+    expect(screen.queryByRole("link", { name: /app store/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /carte des adresses/i })).not.toBeInTheDocument();
   });
   it("ouvre la nouvelle composition sur la photo et garde la version Android courante pendant la navigation", async () => {
     render(<MemoryRouter><PublicBrandProvider><ShowcaseHero /></PublicBrandProvider></MemoryRouter>);

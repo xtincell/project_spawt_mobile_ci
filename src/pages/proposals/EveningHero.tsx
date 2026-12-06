@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Link } from "react-router";
+import { placeSharePath } from "../../lib/store-links";
 import "../../styles/evening-hero.css";
 
 const art = "/brand/accueil/";
@@ -179,9 +179,9 @@ export default function EveningHero({
               />
             </button>
             {spot.id === active && (
-              <Link
+              <a
                 className="eh-spot-card"
-                to={"/carte?lieu=" + spot.place}
+                href={placeSharePath(spot.place)}
                 aria-label={"Voir la fiche de " + spot.name}
               >
                 <img
@@ -196,7 +196,7 @@ export default function EveningHero({
                   <strong>{spot.name}</strong>
                   <span>{spot.occasion}</span>
                 </span>
-              </Link>
+              </a>
             )}
           </div>
         ))}

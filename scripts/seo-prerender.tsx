@@ -12,7 +12,7 @@ import Suppression from "../src/pages/legal/SuppressionComptePage";
 
 const legal = [Confidentialite, Cgu, Cgv, Suppression];
 function Links() {
-  return <nav aria-label="Explorer SPAWT"><a href="/">Accueil SPAWT</a> · <a href="/carte">Explorer la carte</a> · <a href={downloadPath}>Télécharger l’APK Android</a></nav>;
+  return <nav aria-label="Explorer SPAWT"><a href="/">Accueil SPAWT</a> · <a href={downloadPath}>Télécharger l’APK Android</a></nav>;
 }
 function Places() {
   return <ul>{communityPlaces.map(place => <li key={place.slug}><a href={placePath(place.slug)}>{place.name}</a> · {place.specialty}, {place.address}</li>)}</ul>;
@@ -29,7 +29,7 @@ function Body({ path }: { path: string }) {
       <h1>Où manger à Abidjan avec SPAWT</h1><p>{page.description}</p>
       <p><a href={downloadPath}>Télécharger SPAWT gratuitement pour Android</a></p>
       <h2>Les trouvailles de la Bande</h2><p>Un sushi à Zone 4, une pause café à Marcory ou un dessert à Prima Center. Découvre les adresses et les avis avant de choisir.</p>
-      <Places/><p><a href="/carte">Explorer la carte des lieux</a></p>
+      <Places/>
       <footer>{legalPages.map(([href, label]) => <p key={href}><a href={href}>{label}</a></p>)}</footer>
     </> : place ? <>
       <h1>{place.name}</h1><p>{place.specialty} · {place.address}</p>
@@ -38,8 +38,6 @@ function Body({ path }: { path: string }) {
       {place.reviews.map(review => <blockquote key={review.id}><p>{review.text}</p>
         <footer>{review.author} · {review.stage}{review.score === null ? "" : " · " + String(review.score).replace(".", ",") + "/5"} · {review.source.label}</footer></blockquote>)}
       <Links/>
-    </> : path === "/carte" ? <>
-      <h1>La carte des adresses d’Abidjan</h1><p>{page.description}</p><Places/><Links/>
     </> : <><h1>{page.title.split(" | ")[0]}</h1><p>{page.description}</p><Links/></>}
   </div></main>;
 }

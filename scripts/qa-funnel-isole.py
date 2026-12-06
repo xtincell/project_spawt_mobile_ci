@@ -114,7 +114,7 @@ def database(args):
 
 
 def run(args):
-    results = {"fixture": "synthetic APK with pinned build 60 size; local RPC/SQL, no Android runtime"}
+    results = {"fixture": "synthetic APK with the pinned build size; local RPC/SQL, no Android runtime"}
     routes = {
         "pilot_campaign_touch": ["p_visit_key","p_action","p_source","p_medium","p_campaign","p_creative"],
         "pilot_download_received": ["p_visit_key","p_build","p_bytes"],
@@ -161,7 +161,7 @@ def run(args):
             hero = page.locator("#telecharger")
             native = hero.get_by_role("link",name="Télécharger l’APK")
             assert native.get_attribute("href")==APK_PATH
-            expect(hero).to_contain_text("62,5 Mo")
+            expect(hero).to_contain_text(f"{PIN['bytes'] / 1e6:.1f}".replace(".", ",") + " Mo")
             if behavior in ("native","offline"):
                 with page.expect_download() as pending:
                     native.click()

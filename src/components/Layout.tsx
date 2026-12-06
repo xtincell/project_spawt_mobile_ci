@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link, Outlet, useLocation, useNavigationType } from "react-router";
 import { ADMIN_URL, CONTACT_EMAIL, PRO_URL, PUBLIC_BRAND_URL, QUIZ_URL, RESTAURATEURS_PATH } from "../lib/config";
 import { usePublicBrand } from "../lib/public-brand";
+import { playStoreLink } from "../lib/store-links";
 
 const FALLBACK_LOGO = "/brand/logo-horizontal-dark.webp";
 /** Match the public publisher's asset directory and the CSP, without remote
@@ -55,16 +56,16 @@ function Footer() {
                 <Link to="/">Accueil</Link>
               </li>
               <li>
-                <Link to="/carte">La carte des adresses</Link>
-              </li>
-              <li>
                 <Link to="/#dans-spawt">Les écrans de l&rsquo;app</Link>
               </li>
               <li>
-                <Link to="/#le-cha">L&rsquo;avis sur Le Cha</Link>
+                <Link to="/#le-cha">Les trouvailles de la Bande</Link>
               </li>
               <li>
                 <Link to="/#telecharger">Télécharger SPAWT</Link>
+              </li>
+              <li>
+                <a href={playStoreLink()}>SPAWT sur Google Play</a>
               </li>
               <li>
                 <Link to="/statut">Vérifier les contenus SPAWT</Link>

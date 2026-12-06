@@ -16,7 +16,6 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "maplibre-gl": "^6.14.0",
     "qrcode-generator": "2.0.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

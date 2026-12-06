@@ -331,3 +331,13 @@
     transform: none;
   }
 }
+
+/* Petits téléphones (320 px) : « on mange où ? » tient sur sa ligne sans être coupé. */
+@media (max-width: 360px) {
+  .eh-caption h1 { font-size: 13.2vw; }
+}
+
+/* Dans le bandeau, Google Play passe sous l'APK, à la même largeur : la maquette d'Abidjan,
+   posée à droite sur ordinateur, ne recouvre aucun bouton. */
+.eh-hero .pilot-offer__stores { flex-direction: column; align-items: stretch; }
+.eh-hero .pilot-offer__stores a { justify-content: center; }

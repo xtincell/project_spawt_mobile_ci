@@ -6,7 +6,8 @@ const text = path => readFile("dist/" + path, "utf8");
 const origin = "https://spawt.online";
 const sitemap = new JSDOM(await text("sitemap.xml"), { contentType: "application/xml" }).window.document;
 const urls = Array.from(sitemap.querySelectorAll("loc"), node => node.textContent);
-assert.equal(new Set(urls).size, 10);
+assert.equal(new Set(urls).size, 9);
+assert.ok(!urls.includes(origin + "/carte"), "La carte web est retirée depuis le 06/12/2026.");
 assert.ok(urls.includes(origin + "/restaurateurs"));
 const images = new Set();
 for (const url of urls) {
@@ -53,4 +54,4 @@ for (const [filename, size] of [["favicon-48.png",48], ["favicon-192.png",192], 
 assert.ok((await readFile("dist/favicon.ico")).readUInt16LE(4) >= 3);
 assert.ok((await text("robots.txt")).includes("Sitemap: " + origin + "/sitemap.xml"));
 assert.ok(JSON.parse(await text(".well-known/assetlinks.json")).length);
-console.log("SEO · 10 URL indexables, 4 images de partage 1200×630, 3 pages privées/erreur et icônes vérifiées.");
+console.log("SEO · 9 URL indexables, 4 images de partage 1200×630, 3 pages privées/erreur et icônes vérifiées.");
