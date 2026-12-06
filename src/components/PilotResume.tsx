@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router";
 import { usePilotJourney, validResumeToken } from "../lib/pilot-journey";
 import { installDevice } from "../lib/install-device";
+import { QUIZ_URL } from "../lib/config";
 import "../styles/pilot-install.css";
 
 import { publicPilotLink } from "../lib/pilot-entry";
@@ -71,7 +72,7 @@ export function PilotResume({ journey, transferPanelRef }: {
     <h2 id="reprise-titre">{device === "desktop" ? "Continuer sur ton téléphone" : device === "apple" ? "SPAWT sur iPhone" : "Après l’installation"}</h2>
     <div ref={transferPanelRef} />
     {device === "desktop" ? <PhoneTransfer entry={journey.entry} /> :
-      device === "apple" ? <Link className="accueil-apk" to="/carte">Explorer la carte</Link> : <>
+      device === "apple" ? <><p>SPAWT arrive bientôt sur iPhone.</p><a className="accueil-apk" href={QUIZ_URL}>Fais le quiz du Palais</a></> : <>
     {socialBrowser && <p className="pilot-install-social">Depuis {socialBrowser === "Instagram" ? "Instagram" : "Facebook"}, le téléchargement peut ne pas partir : ouvre le menu <strong>⋮</strong> et choisis <strong>Ouvrir dans le navigateur</strong>.</p>}
     <ol className="pilot-install-steps">
       <li>Quand Android affiche <strong>Téléchargement terminé</strong>, touche la notification. Sinon, ouvre l’appli <strong>Fichiers</strong>, puis <strong>Téléchargements</strong>.</li>
@@ -97,7 +98,7 @@ export function PilotResume({ journey, transferPanelRef }: {
 export function ResumeLanding() {
   const token = useParams().token || "";
   if (installDevice() === "apple") return <section className="pilot-return">
-    <h1>Les adresses de la Bande.</h1><Link className="pilot-return-link" to="/carte">Explorer la carte sur iPhone</Link>
+    <h1>SPAWT arrive bientôt sur iPhone.</h1><a className="pilot-return-link" href={QUIZ_URL}>Fais le quiz du Palais</a>
   </section>;
   return <section className="pilot-return">
     <h1>Retrouver ton spawt.</h1>

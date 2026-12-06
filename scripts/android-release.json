@@ -1,9 +1,9 @@
 {
-  "url": "https://github.com/xtincell/spawt-ci-mobile-v1-mvp/releases/download/local-build-android-2026-11-30-60-arm/spawt-1.1.8-build60.apk",
-  "fileName": "spawt-1.1.8-build60.apk",
-  "sha256": "bcc75269f1811c10b689b48470dd5d3afa535866c99cb64d31a7bc8200e6dde6",
-  "bytes": 62483290,
-  "version": "1.1.8",
-  "build": 60,
-  "sourceCommit": "3fd376763b5af4c58c36e796cc1f5c96fa603816"
+  "url": "https://github.com/xtincell/spawt-ci-mobile-v1-mvp/releases/download/local-build-android-2026-12-06-61-arm/spawt-1.1.9-build61.apk",
+  "fileName": "spawt-1.1.9-build61.apk",
+  "sha256": "6b745881fc869f923f41e2b91b4285cc5f6a3f88c10f39c45fd805edcb63ecb9",
+  "bytes": 62586897,
+  "version": "1.1.9",
+  "build": 61,
+  "sourceCommit": "bfa5ca640a5f204e804339fe8ba7b8fcb9cef331"
 }

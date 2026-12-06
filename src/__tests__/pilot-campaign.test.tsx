@@ -39,8 +39,8 @@ it.each(["facebook", "instagram"])("relie une arrivée %s au clic explicite et �
   expect(cta.closest("#telecharger")).toBeTruthy();
   expect(cta).toHaveAttribute("download", FALLBACK_ANDROID_RELEASE.fileName);
   expect(cta).toHaveAttribute("href", "/downloads/" + FALLBACK_ANDROID_RELEASE.fileName);
-  expect(cta.parentElement).toHaveTextContent("build " + FALLBACK_ANDROID_RELEASE.build);
-  expect(cta.parentElement).toHaveTextContent(new Intl.NumberFormat("fr-FR", {maximumFractionDigits:1}).format(FALLBACK_ANDROID_RELEASE.bytes/1e6) + " Mo");
+  expect(cta.closest(".pilot-offer")).toHaveTextContent("build " + FALLBACK_ANDROID_RELEASE.build);
+  expect(cta.closest(".pilot-offer")).toHaveTextContent(new Intl.NumberFormat("fr-FR", {maximumFractionDigits:1}).format(FALLBACK_ANDROID_RELEASE.bytes/1e6) + " Mo");
   expect(actions.map(a=>a.p_action)).toEqual(["arrival"]);
   expect(actions[0]).toMatchObject({p_source: source, p_campaign:"abidjan_beta_20261204", p_medium:"paid_social", p_creative:"pancakes_v2"});
   expect(validResumeToken(actions[0].p_visit_key)).toBe(true);
@@ -67,11 +67,12 @@ it.each(["facebook", "instagram"])("relie une arrivée %s au clic explicite et �
   expect(actions).toHaveLength(2);
 });
 
-it("présente la carte web à un iPhone Instagram et garde la visite à l’étape arrivée", async () => {
+it("propose le quiz du Palais à un iPhone Instagram et garde la visite à l’étape arrivée", async () => {
   renderLanding(campaign("instagram"), "iPhone; Instagram");
-  expect(getHero().getByRole("link", {name:"Explorer la carte"})).toHaveAttribute("href","/carte");
+  expect(getHero().getByRole("link", {name:"Fais le quiz du Palais"})).toHaveAttribute("href","https://quiz.spawt.online");
+  expect(getHero().getByText(/arrive bientôt sur iPhone/)).toBeVisible();
   expect(screen.queryByRole("link",{name:/Télécharger l’APK/})).not.toBeInTheDocument();
-  expect(screen.queryByRole("link",{name:/App Store|Google Play/})).not.toBeInTheDocument();
+  expect(getHero().queryByRole("link",{name:/App Store|Google Play/})).not.toBeInTheDocument();
   expect(actions.map(a=>a.p_action)).toEqual(["arrival"]);
 });
 

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { Link } from "react-router";
 import type { CommunityPlace, Review } from "../lib/community-places";
 import { bandStats, budgetIcon, budgetLabels, formatScore, openingState, splitLead, trip, type Budget, type loadPlaceFacts, type Point } from "../lib/trouvailles";
 import BandeReviews, { Avatar } from "./BandeReviews";
@@ -164,9 +163,9 @@ export default function TrouvailleCard({ place, reviews, facts, side, onSide, gi
         aria-expanded={back} aria-controls={versoId} aria-label={back ? "Voir la photo de " + place.name : "Lire tous les avis sur " + place.name}>
         <span aria-hidden="true">↻</span>{back ? "Voir la photo" : "Tous les avis"}
       </button>
-      <Link className="lecha-open" to={ficheHref} aria-label={"Voir la fiche de " + place.name}>
+      <a className="lecha-open" href={ficheHref} aria-label={"Voir la fiche de " + place.name}>
         Voir la fiche <span aria-hidden="true">→</span>
-      </Link>
+      </a>
     </div>
   </article>;
 }

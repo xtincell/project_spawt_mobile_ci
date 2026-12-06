@@ -147,3 +147,27 @@
 .pilot-code-return { display: block; margin: 0 auto; padding: 14px; }
 .pilot-return { padding: 8vh 6vw; max-width: 680px; margin: auto; }
 .pilot-return-link { display: inline-block; background: var(--or); color: var(--noir); border-radius: 14px; padding: 14px 24px; margin-bottom: 24px; }
+
+/* Téléchargement : l'APK d'abord, Google Play en second (06/12/2026). Les deux boutons ont la
+   même hauteur ; la vérification dans l'onglet reste un lien discret, sous la ligne de version. */
+.pilot-offer__stores { display: flex; flex-wrap: wrap; align-items: stretch; gap: 12px; }
+.accueil-installer .pilot-offer__stores { justify-content: center; }
+.accueil a.pilot-store {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 20px 6px 16px;
+  border: 1.5px solid currentColor; border-radius: 80px; color: inherit; background: transparent;
+  text-decoration: none;
+}
+.accueil a.pilot-store:hover { background: rgba(255, 255, 255, .12); }
+.accueil-installer a.pilot-store:hover { background: rgba(10, 10, 10, .06); }
+.pilot-store svg { width: 22px; height: 22px; flex: none; }
+.pilot-store > span { display: grid; text-align: left; }
+.pilot-offer .pilot-store small { font: 500 12px/1.15 var(--font-body); letter-spacing: .01em; }
+.pilot-store strong { font: 700 19px/1.1 var(--font-display); letter-spacing: -.02em; }
+.pilot-offer > button.pilot-verify {
+  min-height: 44px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer;
+  font: 500 13px/1.3 var(--font-body); text-align: left;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.accueil-installer .pilot-offer > button.pilot-verify { text-align: center; }
+/* Sur un écran étroit, les deux boutons passent l'un sous l'autre au lieu de déborder. */
+.accueil-installer-action, .pilot-offer, .pilot-offer__stores { max-width: 100%; min-width: 0; }

@@ -93,7 +93,7 @@ export default function Restaurateurs() {
         </Link>
       </div>
       <figure className="pro-phone">
-        <img src={art + "app-fiche-1201.webp"} width="786" height="1747" loading="lazy" decoding="async"
+        <img src={art + "app-fiche-0612.webp"} width="786" height="1747" loading="lazy" decoding="async"
           alt="Fiche d’un spawt dans l’app : photo, budget en billets, quartier, horaires et temps de trajet." />
       </figure>
     </section>

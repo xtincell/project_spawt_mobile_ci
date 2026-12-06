@@ -8,7 +8,7 @@ it("relie chaque geste de l’app à son aperçu et à son explication", () => {
   const choices = within(screen.getByRole("group", { name: "Parcourir les écrans de SPAWT" }));
   for (const [action, description] of [
     ["Accueil", /accueil de SPAWT/i], ["Carte", /carte des adresses/i], ["Fiche", /fiche d’un spawt/i],
-    ["Avis", /avis d’Alexandre/i], ["Menu", /menu de Le Cha/i],
+    ["Avis", /avis d’Alexandre/i], ["Menu", /menu de Le Chā/i],
     ["Sélections", /mode Sélections/i], ["Envies", /mes envies/i],
   ] as const) {
     const button = choices.getByRole("button", { name: action });
@@ -29,7 +29,7 @@ it("montre les sept écrans de l’app, les plus récents, à leur taille réell
     expect(image).toHaveAttribute("height", "1747");
     return image.getAttribute("src");
   });
-  expect(fichiers).toEqual(["accueil-1201", "carte-59", "fiche-1201", "avis-1201", "menu-59", "selection-59", "envies-59"].map((nom) => `/brand/accueil/app-${nom}.webp`));
+  expect(fichiers).toEqual(["accueil-1201", "carte-59", "fiche-0612", "avis-0612", "menu-0612", "selection-59", "envies-59"].map((nom) => `/brand/accueil/app-${nom}.webp`));
 });
 
 // Le 26/11/2026, la section ne menait nulle part. Le 30/11/2026, Alexandre

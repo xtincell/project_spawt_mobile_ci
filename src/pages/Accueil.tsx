@@ -60,7 +60,7 @@ function AccueilContent() {
     const frame = requestAnimationFrame(() => target.scrollIntoView({ block: "start", behavior: "instant" }));
     return () => cancelAnimationFrame(frame);
   }, [location.hash, location.key, navigation]);
-  const download = <ApkDownload className="accueil-apk" onDownload={journey.startDownload} onReceived={journey.reportApkReceived} onStatus={journey.reportDownloadStatus} transferPanel={transferPanel} />;
+  const download = <ApkDownload className="accueil-apk" entry={journey.entry} onDownload={journey.startDownload} onReceived={journey.reportApkReceived} onStatus={journey.reportDownloadStatus} transferPanel={transferPanel} />;
   return <div className="accueil" id="contenu-accueil" tabIndex={-1}>
     <div id="telecharger"><EveningHero initialSpot={isBrunchOffer(journey.entry) ? "in-concept" : "marcory"} download={download} /></div>
     {journey.clicked && <button className="pilot-code-return" onClick={() => journey.setShowResume(true)}>Retrouver mon code de reprise</button>}

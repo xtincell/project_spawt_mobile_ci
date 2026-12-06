@@ -28,7 +28,8 @@ it("attend le manifeste privé à froid et retourne uniquement le candidat véri
   const url = "/pilot-delivery/"+fileName;
   await act(async()=>finish(Response.json({...pinned,schemaVersion:1,packageName:"com.upgraders.spawt",
     version:"1.1.3",build,buildDate:"2026-11-25",fileName,url})));
-  await waitFor(()=>expect(screen.getByRole("link")).toHaveAttribute("href",url));
-  expect(screen.getByRole("link").parentElement).toHaveTextContent("build "+build);
+  const apk = () => screen.getByRole("link", {name:/Télécharger l’APK/});
+  await waitFor(()=>expect(apk()).toHaveAttribute("href",url));
+  expect(apk().closest(".pilot-offer")).toHaveTextContent("build "+build);
   expect(start).not.toHaveBeenCalled();
 });

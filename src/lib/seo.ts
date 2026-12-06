@@ -32,7 +32,6 @@ const restaurateurs: PageMeta = {
 export const publicPages: PageMeta[] = [
   home,
   restaurateurs,
-  { path: "/carte", title: "Carte des tables et maquis d’Abidjan | SPAWT", description: "Explore la carte des adresses à Abidjan et retrouve les lieux partagés par la Bande." },
   ...places,
   ...legalPages.map(([path, name, description]) => ({ path, title: name + " | SPAWT", description })),
 ];
