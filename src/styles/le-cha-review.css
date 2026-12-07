@@ -195,6 +195,11 @@
 .lecha-plane::after { content: ""; position: absolute; inset: 0; z-index: 5; border-radius: 16px; background: linear-gradient(100deg, rgba(10,10,10,0) 15%, rgba(10,10,10,.3)); opacity: 0; pointer-events: none; }
 .lecha-card[data-turned][data-side="verso"] .lecha-plane::after { animation: lecha-ombrage-a .6s both; }
 .lecha-card[data-turned][data-side="recto"] .lecha-plane::after { animation: lecha-ombrage-b .6s both; }
+/* Safari (iPhone) ne cache pas le dos des éléments dessinés à part (flou du bandeau, pastille d’avis, macaron) :
+   ils restaient visibles en miroir sur le verso (relevé d’Alexandre du 07/12/2026). La face qui n’est pas montrée est
+   donc masquée pour de bon, à l’instant où la carte passe la tranche (90°, vers 0,2 s des 0,6 s du retournement). */
+.lecha-plane { transition: visibility 0s linear .2s; }
+.lecha-card[data-side="verso"] .lecha-recto, .lecha-card:not([data-side="verso"]) .lecha-verso { visibility: hidden; }
 @keyframes lecha-vers-verso {
   0% { transform: translateZ(0) rotateY(0deg) rotateZ(0deg); animation-timing-function: cubic-bezier(.3,0,.6,.4); }
   14% { transform: translateZ(34px) rotateY(-7deg) rotateZ(.8deg); animation-timing-function: cubic-bezier(.35,.15,.25,1); }
@@ -308,6 +313,7 @@
 @media (prefers-reduced-motion:reduce) {
   .lecha-slide, .spawter-sticker, .pola-com, .pola-fil:not([data-open]) .pola-com, .pola-pastille > svg, .pola-photo > .bandeau { transition: none; }
   .lecha-card[data-turned] .lecha-rotor, .lecha-card[data-turned] .lecha-flip::after, .lecha-card[data-turned] .lecha-plane::after { animation: none; }
+  .lecha-plane { transition: none; }
   .bande-pile { scroll-behavior: auto; }
 }
 
