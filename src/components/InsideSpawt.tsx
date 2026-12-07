@@ -5,7 +5,7 @@ const steps = [
   {
     action: "Accueil", title: "Où manger à Abidjan ?",
     detail: "Feuillette tes trois suggestions du jour : ouvert ou fermé, budget et trajet d’un coup d’œil, et les visages de la Bande qui en parlent.",
-    screen: "app-accueil-1201.webp", alt: "Accueil de SPAWT : la première des trois suggestions du jour, Le Chā, avec ouvert ou fermé, budget en billets, trajet et la note de la Bande.", icon: "etablissement",
+    screen: "app-accueil-0712.webp", alt: "Accueil de SPAWT : les cinq façons de chercher, puis la première des trois suggestions du jour, Sam’s, ouvert jusqu’à 23 h, budget moyen en billets, à 12 min à pied, et les avis de la Bande.", icon: "etablissement",
   },
   {
     action: "Carte", title: "Une adresse près de toi.",

@@ -29,7 +29,7 @@ it("montre les sept écrans de l’app, les plus récents, à leur taille réell
     expect(image).toHaveAttribute("height", "1747");
     return image.getAttribute("src");
   });
-  expect(fichiers).toEqual(["accueil-1201", "carte-59", "fiche-0612", "avis-0612", "menu-0612", "selection-59", "envies-59"].map((nom) => `/brand/accueil/app-${nom}.webp`));
+  expect(fichiers).toEqual(["accueil-0712", "carte-59", "fiche-0612", "avis-0612", "menu-0612", "selection-59", "envies-59"].map((nom) => `/brand/accueil/app-${nom}.webp`));
 });
 
 // Le 26/11/2026, la section ne menait nulle part. Le 30/11/2026, Alexandre
