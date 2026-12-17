@@ -40,6 +40,7 @@ export const missingMeta = { title: "Page introuvable | SPAWT", description: "Re
 export function pageMeta(pathname: string): PageMeta {
   const path = pathname.replace(/\/+$/, "") || "/";
   if (path.startsWith("/reprendre/")) return resumeMeta;
+  if (path === "/beta") return { title: "SPAWT Bêta · Application d’essai pour Android", description: "Télécharge l’APK signé de SPAWT Bêta et découvre les nouveautés de l’application.", noindex: true };
   if (path === "/statut") return { title: "Statut des services | SPAWT", description: "Consulte l’état des services de SPAWT.", noindex: true };
   if (path === "/trouvailles/le-cha") return places[0];
   return publicPages.find(page => page.path === path) ?? missingMeta;

@@ -1,0 +1,10 @@
+{
+  "url": "https://github.com/xtincell/spawt-ci-mobile-v1-mvp/releases/download/spawt-beta-android-4/spawt-beta-4.apk",
+  "fileName": "spawt-beta-4.apk",
+  "sha256": "c37ebe9b2a6ab98b40464d044cdef83d3bb40f74abeeb7c9b14433c30c57ceec",
+  "certificateSha256": "dc0070e6c3c156d30e1692a8e4d3c59cf17c305c12a64edc974cecf4045c1f1b",
+  "bytes": 63225997,
+  "version": "1.2.0-beta.4",
+  "build": 4,
+  "sourceCommit": "246ebf12bf384674a80fa7bfa65cd3eea01154ae"
+}

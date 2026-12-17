@@ -12,6 +12,7 @@ FROM node:20-alpine AS android-release
 COPY scripts/fetch-android.mjs /fetch-android.mjs
 COPY scripts/android-release.json /android-release.json
 COPY scripts/android-history.json /android-history.json
+COPY scripts/android-beta-release.json /android-beta-release.json
 RUN node /fetch-android.mjs
 
 # ── Étape 1 : build ────────────────────────────────────────────────

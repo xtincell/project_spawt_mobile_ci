@@ -59,3 +59,19 @@ it('keeps the bundled local link while a newer release has no matching mirror', 
   await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(3));
   expect(screen.getByRole('link', { name: /Télécharger SPAWT pour Android/ })).toHaveAttribute('href', `/downloads/${pinned.fileName}`);
 });
+
+it('identifies the beta APK and gives the regular SPAWT app its Google Play link', async () => {
+  vi.doMock('../../scripts/android-beta-release.json', () => ({
+    default: { fileName: 'spawt-beta-4.apk', version: '1.2.0-beta.4', bytes: 63_000_000 },
+  }));
+  try {
+    const { default: BetaAndroid } = await import('../pages/BetaAndroid');
+    render(<BetaAndroid />);
+    expect(screen.getByRole('heading', { name: 'SPAWT Bêta pour Android' })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Télécharger l’APK Bêta' })).toHaveAttribute('href', '/downloads/spawt-beta-4.apk');
+    const stable = screen.getByRole('link', { name: 'Retrouver SPAWT sur Google Play' });
+    expect(new URL(stable.getAttribute('href')!).searchParams.get('id')).toBe('com.upgraders.spawt');
+  } finally {
+    vi.doUnmock('../../scripts/android-beta-release.json');
+  }
+});

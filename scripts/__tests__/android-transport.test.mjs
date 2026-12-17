@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'n
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fetchVerifiedRelease, renderDownloadRoutes, validateDownloadConfig, validateRelease } from '../fetch-android.mjs';
+import { fetchVerifiedRelease, renderDownloadRoutes, validateDownloadConfig, validateRelease, validateBetaRelease } from '../fetch-android.mjs';
 
 const current = JSON.parse(readFileSync(new URL('../android-release.json', import.meta.url)));
 const history = JSON.parse(readFileSync(new URL('../android-history.json', import.meta.url)));
@@ -86,4 +86,23 @@ describe('ARM-only direct APK', () => {
     expect(() => validateRelease({ ...arm, url: arm.url.replace('-60-arm/', '-60-x86/') })).toThrow('Invalid release download origin');
     expect(() => validateRelease({ ...arm, url: arm.url.replace('build60.apk', 'build60-arm.apk') })).toThrow('Invalid release download origin');
   });
+});
+
+it('keeps the signed beta download independent of the stable route', async () => {
+  const beta = {
+    ...fixture,
+    build: 4,
+    version: '1.2.0-beta.4',
+    fileName: 'spawt-beta-4.apk',
+    url: 'https://github.com/xtincell/spawt-ci-mobile-v1-mvp/releases/download/spawt-beta-android-4/spawt-beta-4.apk',
+    certificateSha256: 'a'.repeat(64),
+  };
+  const routes = renderDownloadRoutes(current, history, beta);
+  expect(routes).toContain('return 307 "/downloads/' + current.fileName + '";');
+  expect(routes).toContain('return 307 "/downloads/' + beta.fileName + '";');
+  expect(() => validateBetaRelease({ ...beta, certificateSha256: '' })).toThrow('manifest');
+  expect(() => validateBetaRelease({ ...beta, url: current.url })).toThrow('origin');
+  const output = directory();
+  await fetchVerifiedRelease(beta, output, async () => new Response(bytes));
+  expect(readFileSync(path.join(output, beta.fileName))).toEqual(bytes);
 });

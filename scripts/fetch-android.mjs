@@ -33,13 +33,30 @@ export function validateDownloadConfig(current, history) {
   return [current, ...history.releases.filter(release => release.retainedLocally)];
 }
 
-export function renderDownloadRoutes(current, history) {
+export function validateBetaRelease(release) {
+  if (!release || !Number.isSafeInteger(release.build) || release.build < 1
+    || !/^\d+\.\d+\.\d+-beta\.\d+$/.test(release.version)
+    || !release.version.endsWith("-beta." + release.build)
+    || release.fileName !== "spawt-beta-" + release.build + ".apk"
+    || !/^[a-f0-9]{64}$/.test(release.sha256) || !/^[a-f0-9]{64}$/.test(release.certificateSha256)
+    || !Number.isSafeInteger(release.bytes) || release.bytes < 2) throw new Error("Invalid beta release manifest");
+  const expected = "https://github.com/xtincell/spawt-ci-mobile-v1-mvp/releases/download/spawt-beta-android-" + release.build + "/" + release.fileName;
+  if (release.url !== expected) throw new Error("Invalid beta release download origin");
+  return release;
+}
+
+export function renderDownloadRoutes(current, history, beta = null) {
   validateDownloadConfig(current, history);
   const route = (name, target, cache) => `location = /downloads/${name} {\n    include /etc/nginx/security-headers.conf;\n${target.startsWith('/') ? '    absolute_redirect off;\n' : ''}    add_header Cache-Control "${cache}" always;\n    return 307 "${target}";\n}\n`;
   const routes = [
     route('spawt-latest.apk', `/downloads/${current.fileName}`, 'no-store'),
     route('spawt-latest.apk.sha256', `/downloads/${current.fileName}.sha256`, 'no-store'),
   ];
+  if (beta) {
+    validateBetaRelease(beta);
+    routes.push(route('spawt-beta-latest.apk', '/downloads/' + beta.fileName, 'no-store'));
+    routes.push(route('spawt-beta-latest.apk.sha256', '/downloads/' + beta.fileName + '.sha256', 'no-store'));
+  }
   for (const release of history.releases.filter(release => !release.retainedLocally)) {
     routes.push(route(release.fileName, release.url, 'public, max-age=3600'));
     if (release.checksumUrl) routes.push(route(`${release.fileName}.sha256`, release.checksumUrl, 'public, max-age=3600'));
@@ -48,7 +65,8 @@ export function renderDownloadRoutes(current, history) {
 }
 
 export async function fetchVerifiedRelease(release, output, fetcher = fetch) {
-  validateRelease(release);
+  if (release?.fileName?.startsWith('spawt-beta-')) validateBetaRelease(release);
+  else validateRelease(release);
   const response = await fetcher(release.url, { credentials: 'omit', signal: AbortSignal.timeout(180000) });
   if (!response.ok) throw new Error(`Android release HTTP ${response.status}`);
   if (!response.body) throw new Error('Android release body missing');
@@ -81,11 +99,13 @@ export async function fetchVerifiedRelease(release, output, fetcher = fetch) {
 async function main() {
   const current = JSON.parse(readFileSync(new URL('./android-release.json', import.meta.url), 'utf8'));
   const history = JSON.parse(readFileSync(new URL('./android-history.json', import.meta.url), 'utf8'));
+  const beta = JSON.parse(readFileSync(new URL('./android-beta-release.json', import.meta.url), 'utf8'));
   const releases = validateDownloadConfig(current, history);
+  if (beta) releases.push(validateBetaRelease(beta));
   if (!process.argv.includes('--routes-only')) {
     const output = process.env.ANDROID_OUTPUT_DIR || '/android';
     for (const release of releases) console.log(JSON.stringify(await fetchVerifiedRelease(release, output)));
   }
-  writeFileSync(process.env.ANDROID_ROUTES_PATH || '/android-downloads.conf', renderDownloadRoutes(current, history));
+  writeFileSync(process.env.ANDROID_ROUTES_PATH || '/android-downloads.conf', renderDownloadRoutes(current, history, beta));
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

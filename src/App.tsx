@@ -22,6 +22,7 @@ import CgvPage from "./pages/legal/CgvPage";
 import SuppressionComptePage from "./pages/legal/SuppressionComptePage";
 import NotFoundPage from "./pages/NotFoundPage";
 import StatusPage from "./pages/StatusPage";
+import BetaAndroid, { betaAndroidRelease } from "./pages/BetaAndroid";
 import { PublicBrandProvider } from "./lib/public-brand";
 import DirectionA from "./pages/proposals/DirectionA";
 import DirectionB from "./pages/proposals/DirectionB";
@@ -50,6 +51,7 @@ export default function App() {
           <Route path="/carte" element={<CarteRetiree />} />
           <Route path="/reprendre/:token" element={<ResumeLanding />} />
           <Route path="/statut" element={<StatusPage />} />
+          {betaAndroidRelease ? <Route path="/beta" element={<BetaAndroid />} /> : null}
           <Route path="/legal/confidentialite" element={<ConfidentialitePage />} />
           <Route path="/legal/cgu" element={<CguPage />} />
           <Route path="/legal/cgv" element={<CgvPage />} />

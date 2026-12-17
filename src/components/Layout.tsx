@@ -5,6 +5,7 @@ import { Link, Outlet, useLocation, useNavigationType } from "react-router";
 import { ADMIN_URL, CONTACT_EMAIL, PRO_URL, PUBLIC_BRAND_URL, QUIZ_URL, RESTAURATEURS_PATH } from "../lib/config";
 import { usePublicBrand } from "../lib/public-brand";
 import { playStoreLink } from "../lib/store-links";
+import betaAndroidRelease from "../../scripts/android-beta-release.json";
 
 const FALLBACK_LOGO = "/brand/logo-horizontal-dark.webp";
 /** Match the public publisher's asset directory and the CSP, without remote
@@ -67,6 +68,7 @@ function Footer() {
               <li>
                 <a href={playStoreLink()}>SPAWT sur Google Play</a>
               </li>
+              {betaAndroidRelease ? <li><Link to="/beta">SPAWT Bêta pour Android</Link></li> : null}
               <li>
                 <Link to="/statut">Vérifier les contenus SPAWT</Link>
               </li>
