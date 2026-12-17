@@ -47,6 +47,14 @@ for (const path of ["reprise.html", "404.html", "statut.html"]) {
   assert.match(doc.querySelector("meta[name=robots]")?.content, /noindex/);
   assert.equal(doc.querySelector("link[rel=canonical]"), null);
 }
+const beta = JSON.parse(await readFile("scripts/android-beta-release.json", "utf8"));
+if (beta) {
+  assert.ok(!urls.includes(origin + "/beta"));
+  const doc = new JSDOM(await text("beta.html")).window.document;
+  assert.match(doc.querySelector("meta[name=robots]")?.content, /noindex/);
+  assert.match(doc.querySelector("#root h1")?.textContent, /SPAWT Bêta/);
+  assert.ok(doc.querySelector('#root a[download][href="/downloads/' + beta.fileName + '"]'));
+}
 for (const [filename, size] of [["favicon-48.png",48], ["favicon-192.png",192], ["apple-touch-icon.png",180]]) {
   const png = await readFile("dist/" + filename);
   assert.equal(png.readUInt32BE(16), size);assert.equal(png.readUInt32BE(20), size);

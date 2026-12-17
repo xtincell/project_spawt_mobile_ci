@@ -5,6 +5,7 @@ import { communityPlaces } from "../src/lib/community-places";
 import { downloadPath, origin, placePath, legalPages, publicPages, pageMeta, metaTags, softwareApplication } from "../src/lib/seo";
 import { RESTAURATEURS_PATH } from "../src/lib/config";
 import Restaurateurs from "../src/pages/Restaurateurs";
+import BetaAndroid, { betaAndroidRelease } from "../src/pages/BetaAndroid";
 import Confidentialite from "../src/pages/legal/ConfidentialitePage";
 import Cgu from "../src/pages/legal/CguPage";
 import Cgv from "../src/pages/legal/CgvPage";
@@ -23,6 +24,7 @@ function Body({ path }: { path: string }) {
   const legalIndex = legalPages.findIndex(([p]) => p === path);
   const Legal = legal[legalIndex];
   if (Legal) return <main><Links/><Legal /></main>;
+  if (path === "/beta" && betaAndroidRelease) return <main><BetaAndroid /></main>;
   if (path === RESTAURATEURS_PATH) return <main><Restaurateurs /><Links/></main>;
   return <main className="section"><div className="container container--narrow">
     {path === "/" ? <>
@@ -42,6 +44,7 @@ function Body({ path }: { path: string }) {
   </div></main>;
 }
 export const indexed = publicPages.map(p => p.path!);
+export const betaPage = betaAndroidRelease ? ["/beta"] : [];
 export function renderPage(path: string) {
   const page = pageMeta(path);
   const meta = metaTags(page);
