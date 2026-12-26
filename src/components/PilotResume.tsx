@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useParams } from "react-router";
+import { useParams } from "react-router";
 import { usePilotJourney, validResumeToken } from "../lib/pilot-journey";
 import { installDevice } from "../lib/install-device";
 import { QUIZ_URL } from "../lib/config";
 import "../styles/pilot-install.css";
 
-import { publicPilotLink } from "../lib/pilot-entry";
+import { playStoreLink } from "../lib/store-links";
 import { CampaignQr } from "./CampaignQr";
 
 type Journey = ReturnType<typeof usePilotJourney>;
@@ -29,7 +29,7 @@ function CopyValue({ value, kind }: { value: string; kind: "code" | "lien" }) {
 }
 
 function PhoneTransfer({ entry }: { entry: Journey["entry"] }) {
-  const publicLink = publicPilotLink(entry);
+  const publicLink = playStoreLink(entry);
   return <div className="pilot-transfer">
     <p>Scanne ce QR code avec l’appareil photo de ton téléphone Android.</p>
     <CampaignQr entry={entry} size={186} alt="QR code du téléchargement SPAWT" />
@@ -37,9 +37,8 @@ function PhoneTransfer({ entry }: { entry: Journey["entry"] }) {
   </div>;
 }
 
-export function PilotResume({ journey, transferPanelRef }: {
+export function PilotResume({ journey }: {
   journey: ReturnType<typeof usePilotJourney>;
-  transferPanelRef?: (node: HTMLDivElement | null) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -70,16 +69,10 @@ export function PilotResume({ journey, transferPanelRef }: {
       journey.setShowResume(false);
     }}><button aria-label="Fermer">Fermer</button></form>
     <h2 id="reprise-titre">{device === "desktop" ? "Continuer sur ton téléphone" : device === "apple" ? "SPAWT sur iPhone" : "Après l’installation"}</h2>
-    <div ref={transferPanelRef} />
     {device === "desktop" ? <PhoneTransfer entry={journey.entry} /> :
       device === "apple" ? <><p>SPAWT arrive bientôt sur iPhone.</p><a className="accueil-apk" href={QUIZ_URL}>Fais le quiz du Palais</a></> : <>
-    {socialBrowser && <p className="pilot-install-social">Depuis {socialBrowser === "Instagram" ? "Instagram" : "Facebook"}, le téléchargement peut ne pas partir : ouvre le menu <strong>⋮</strong> et choisis <strong>Ouvrir dans le navigateur</strong>.</p>}
-    <ol className="pilot-install-steps">
-      <li>Quand Android affiche <strong>Téléchargement terminé</strong>, touche la notification. Sinon, ouvre l’appli <strong>Fichiers</strong>, puis <strong>Téléchargements</strong>.</li>
-      <li>Si Android bloque l’installation, touche <strong>Paramètres</strong>, active <strong>Autoriser cette source</strong>, puis reviens en arrière.</li>
-      <li>Touche de nouveau le fichier SPAWT, puis <strong>Installer</strong>. Reviens ensuite dans cet onglet.</li>
-    </ol>
-    <p className="pilot-install-note">Ces messages d’Android sont normaux pour une appli installée hors du Play Store. Garde Play Protect activé.</p>
+    {socialBrowser && <p className="pilot-install-social">Depuis {socialBrowser === "Instagram" ? "Instagram" : "Facebook"}, si la fiche ne s’ouvre pas, utilise le navigateur de ton téléphone.</p>}
+    <p className="pilot-install-note">Une fois SPAWT installé depuis Google Play, reviens ici pour reprendre ton parcours.</p>
     {receipt && receipt.expires > Date.now() ? <>
       <a className="accueil-apk" href={"https://spawt.online/reprendre/" + receipt.token} rel="noreferrer">Ouvrir SPAWT après installation</a>
       <div className="pilot-code-panel">
@@ -107,6 +100,6 @@ export function ResumeLanding() {
       <a className="pilot-return-link" href={"spawt://reprendre/" + token} rel="noreferrer">Ouvrir SPAWT</a>
       <p>Si le navigateur bloque l’ouverture, ouvre l’app puis saisis le code affiché dans l’onglet du téléchargement.</p>
     </> : <p>Ce lien de reprise est incomplet. Tu peux saisir ton code dans l’app.</p>}
-    <Link to="/#telecharger">Retrouver le téléchargement Android</Link>
+    <a href={playStoreLink()}>Voir SPAWT sur Google Play</a>
   </section>;
 }

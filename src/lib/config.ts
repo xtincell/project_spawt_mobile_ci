@@ -9,8 +9,9 @@ const env = import.meta.env;
 
 /** Lien App Store — undefined → badge « Bientôt sur » non cliquable. */
 export const APPSTORE_URL = env.VITE_APPSTORE_URL || undefined;
-/** Fiche Google Play de SPAWT, publique depuis décembre 2026. */
-export const PLAYSTORE_URL = env.VITE_PLAYSTORE_URL || "https://play.google.com/store/apps/details?id=com.upgraders.spawt";
+/** Lien canonique, indépendant des variables de déploiement. */
+export const DOWNLOAD_HELP = "/aide/telechargement";
+export const PLAYSTORE_URL = "https://play.google.com/store/apps/details?id=com.upgraders.spawt";
 
 /** Quiz du Palais (site sœur, déjà en ligne). */
 export const QUIZ_URL = env.VITE_QUIZ_URL || "https://quiz.spawt.online";

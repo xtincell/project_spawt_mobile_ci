@@ -48,8 +48,8 @@ describe("En-têtes de sécurité HTTP (nginx)", () => {
   });
 
   it("connect-src limité aux publications publiques et à la carte", () => {
-    // Origines nommées : marque, carte et manifeste Android, aucun wildcard.
-    expect(directives.get("connect-src")).toBe("'self' https://powerupgraders.com https://tiles.openfreemap.org https://raw.githubusercontent.com https://api.spawt.online");
+    // Origines nommées : marque, carte et API, aucun wildcard.
+    expect(directives.get("connect-src")).toBe("'self' https://powerupgraders.com https://tiles.openfreemap.org https://api.spawt.online");
     expect(directives.get("connect-src")).not.toContain("*");
   });
 

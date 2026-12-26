@@ -6,7 +6,7 @@ const text = path => readFile("dist/" + path, "utf8");
 const origin = "https://spawt.online";
 const sitemap = new JSDOM(await text("sitemap.xml"), { contentType: "application/xml" }).window.document;
 const urls = Array.from(sitemap.querySelectorAll("loc"), node => node.textContent);
-assert.equal(new Set(urls).size, 9);
+assert.equal(new Set(urls).size, 10);
 assert.ok(!urls.includes(origin + "/carte"), "La carte web est retirée depuis le 06/12/2026.");
 assert.ok(urls.includes(origin + "/restaurateurs"));
 const images = new Set();
@@ -36,8 +36,19 @@ for (const url of urls) {
     assert.ok(doc.querySelector('#root a[href="https://pro.spawt.online"]'));
     assert.ok(doc.querySelector('#root a[href^="mailto:"]'));
   }
+  const play = "https://play.google.com/store/apps/details?id=com.upgraders.spawt";
+  assert.ok(doc.querySelector(`#root a[href="${play}"]`));
+  const downloads = doc.querySelectorAll('#root a[href*=".apk"], #root a[download]');
+  if (path === "/aide/telechargement") {
+    const release = JSON.parse(await readFile("scripts/android-release.json", "utf8"));
+    assert.equal(downloads.length, 1);
+    assert.equal(downloads[0].getAttribute("href"), "/downloads/" + release.fileName);
+  } else {
+    assert.equal(downloads.length, 0);
+    assert.ok(doc.querySelector('#root a[href="/aide/telechargement"]'));
+  }
   if (path === "/") {
-    assert.ok(doc.querySelector('#root a[href="/downloads/spawt-latest.apk"]'));
+    assert.equal(JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent).downloadUrl, play);
     assert.equal(JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent)["@type"], "SoftwareApplication");
   }
 }
@@ -53,7 +64,8 @@ if (beta) {
   const doc = new JSDOM(await text("beta.html")).window.document;
   assert.match(doc.querySelector("meta[name=robots]")?.content, /noindex/);
   assert.match(doc.querySelector("#root h1")?.textContent, /SPAWT Bêta/);
-  assert.ok(doc.querySelector('#root a[download][href="/downloads/' + beta.fileName + '"]'));
+  assert.equal(doc.querySelectorAll('#root a[download], #root a[href*=".apk"]').length, 0);
+  assert.ok(doc.querySelector('#root a[href^="https://play.google.com/store/apps/details?id=com.upgraders.spawt"]'));
 }
 for (const [filename, size] of [["favicon-48.png",48], ["favicon-192.png",192], ["apple-touch-icon.png",180]]) {
   const png = await readFile("dist/" + filename);
@@ -62,4 +74,4 @@ for (const [filename, size] of [["favicon-48.png",48], ["favicon-192.png",192], 
 assert.ok((await readFile("dist/favicon.ico")).readUInt16LE(4) >= 3);
 assert.ok((await text("robots.txt")).includes("Sitemap: " + origin + "/sitemap.xml"));
 assert.ok(JSON.parse(await text(".well-known/assetlinks.json")).length);
-console.log("SEO · 9 URL indexables, 4 images de partage 1200×630, 3 pages privées/erreur et icônes vérifiées.");
+console.log("SEO · 10 URL indexables, 4 images de partage 1200×630, 3 pages privées/erreur et icônes vérifiées.");

@@ -3,7 +3,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { StaticRouter } from "react-router";
 import { communityPlaces } from "../src/lib/community-places";
 import { downloadPath, origin, placePath, legalPages, publicPages, pageMeta, metaTags, softwareApplication } from "../src/lib/seo";
-import { RESTAURATEURS_PATH } from "../src/lib/config";
+import DownloadHelp from "../src/pages/DownloadHelp";
+import { DOWNLOAD_HELP, RESTAURATEURS_PATH } from "../src/lib/config";
 import Restaurateurs from "../src/pages/Restaurateurs";
 import BetaAndroid, { betaAndroidRelease } from "../src/pages/BetaAndroid";
 import Confidentialite from "../src/pages/legal/ConfidentialitePage";
@@ -13,7 +14,7 @@ import Suppression from "../src/pages/legal/SuppressionComptePage";
 
 const legal = [Confidentialite, Cgu, Cgv, Suppression];
 function Links() {
-  return <nav aria-label="Explorer SPAWT"><a href="/">Accueil SPAWT</a> · <a href={downloadPath}>Télécharger l’APK Android</a></nav>;
+  return <nav aria-label="Explorer SPAWT"><a href="/">Accueil SPAWT</a> · <a href={downloadPath}>Voir sur Google Play</a> · <a href={DOWNLOAD_HELP}>Problème de téléchargement ?</a></nav>;
 }
 function Places() {
   return <ul>{communityPlaces.map(place => <li key={place.slug}><a href={placePath(place.slug)}>{place.name}</a> · {place.specialty}, {place.address}</li>)}</ul>;
@@ -23,13 +24,14 @@ function Body({ path }: { path: string }) {
   const place = communityPlaces.find(x => placePath(x.slug) === page.path);
   const legalIndex = legalPages.findIndex(([p]) => p === path);
   const Legal = legal[legalIndex];
+  if (path === DOWNLOAD_HELP) return <main><DownloadHelp /></main>;
   if (Legal) return <main><Links/><Legal /></main>;
   if (path === "/beta" && betaAndroidRelease) return <main><BetaAndroid /></main>;
   if (path === RESTAURATEURS_PATH) return <main><Restaurateurs /><Links/></main>;
   return <main className="section"><div className="container container--narrow">
     {path === "/" ? <>
       <h1>Où manger à Abidjan avec SPAWT</h1><p>{page.description}</p>
-      <p><a href={downloadPath}>Télécharger SPAWT gratuitement pour Android</a></p>
+      <p><a href={downloadPath}>Voir SPAWT sur Google Play</a> · <a href={DOWNLOAD_HELP}>Problème de téléchargement ?</a></p>
       <h2>Les trouvailles de la Bande</h2><p>Un sushi à Zone 4, une pause café à Marcory ou un dessert à Prima Center. Découvre les adresses et les avis avant de choisir.</p>
       <Places/>
       <footer>{legalPages.map(([href, label]) => <p key={href}><a href={href}>{label}</a></p>)}</footer>

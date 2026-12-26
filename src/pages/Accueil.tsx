@@ -1,11 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { LeChaReview } from "../components/LeChaReview";
 import { PilotResume } from "../components/PilotResume";
 import { usePilotJourney } from "../lib/pilot-journey";
 import { Link, useLocation, useNavigationType } from "react-router";
 import { CampaignQr } from "../components/CampaignQr";
 import { isBrunchOffer } from "../lib/pilot-entry";
-import ApkDownload from "../components/ApkDownload";
+import PlayDownload from "../components/PlayDownload";
 import { installDevice } from "../lib/install-device";
 import { BrandLogo, logoForSite } from "../components/Layout";
 import { InsideSpawt } from "../components/InsideSpawt";
@@ -41,7 +41,6 @@ function AccueilContent() {
   const location = useLocation();
   const navigation = useNavigationType();
   const journey = usePilotJourney(location.search);
-  const [transferPanel, setTransferPanel] = useState<HTMLDivElement | null>(null);
   usePageTitle(brand.title);
   useEffect(() => {
     if (location.hash === "#telecharger") {
@@ -60,11 +59,11 @@ function AccueilContent() {
     const frame = requestAnimationFrame(() => target.scrollIntoView({ block: "start", behavior: "instant" }));
     return () => cancelAnimationFrame(frame);
   }, [location.hash, location.key, navigation]);
-  const download = <ApkDownload className="accueil-apk" entry={journey.entry} onDownload={journey.startDownload} onReceived={journey.reportApkReceived} onStatus={journey.reportDownloadStatus} transferPanel={transferPanel} />;
+  const download = <PlayDownload className="accueil-apk" entry={journey.entry} onDownload={journey.startDownload} />;
   return <div className="accueil" id="contenu-accueil" tabIndex={-1}>
     <div id="telecharger"><EveningHero initialSpot={isBrunchOffer(journey.entry) ? "in-concept" : "marcory"} download={download} /></div>
     {journey.clicked && <button className="pilot-code-return" onClick={() => journey.setShowResume(true)}>Retrouver mon code de reprise</button>}
-    <PilotResume journey={journey} transferPanelRef={setTransferPanel} />
+    <PilotResume journey={journey} />
 
     <a className="accueil-ruban" href="#mon-palais">
       <img src="/brand/accueil/diorama-moka.webp" width="180" height="98" alt="" />
@@ -86,7 +85,7 @@ function AccueilContent() {
       </div>
       <div className="installer-options">
         {installDevice() === "desktop" && <figure className="installer-qr">
-          <CampaignQr entry={journey.entry} size={132} alt="QR code vers le téléchargement sur Android" />
+          <CampaignQr entry={journey.entry} size={132} alt="QR code vers Google Play" />
           <figcaption>Scanner avec ton Android</figcaption>
         </figure>}
         <div className="accueil-installer-action">{download}</div>

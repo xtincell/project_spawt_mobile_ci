@@ -10,7 +10,7 @@ import { pilotDelivery } from "./scripts/pilot-delivery";
 import pinnedRelease from "./scripts/android-release.json";
 
 // nginx copies the verified APK during the Docker build. Clean Vite checkouts
-// can still deliver the exact same release before their local mirror is populated.
+// must never redirect an unverified file to an external download.
 function androidDownloadMirror(): Plugin {
   function downloads(root: string): Connect.NextHandleFunction {
     return (request, response, next) => {
@@ -28,7 +28,7 @@ function androidDownloadMirror(): Plugin {
         response.setHeader("Content-Disposition", 'attachment; filename="' + pinnedRelease.fileName + '"');
         next();
       } else {
-        response.writeHead(307, { Location: pinnedRelease.url, "Cache-Control": "no-store" });
+        response.writeHead(503, { "Cache-Control": "no-store" });
         response.end();
       }
     };

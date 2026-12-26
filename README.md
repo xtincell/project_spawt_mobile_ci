@@ -61,29 +61,37 @@ bundle) : chaque changement exige un redéploiement. Voir `.env.example`.
 
 | Variable | Effet |
 |---|---|
-| `VITE_APPSTORE_URL` | Vide → badge « Bientôt sur App Store » non cliquable |
-| `VITE_PLAYSTORE_URL` | Idem pour Google Play |
 | `VITE_QUIZ_URL` | Défaut `https://quiz.spawt.online` |
 
 Il n'y a **aucune clé d'API ni aucun secret**. La marque vient de
 `https://powerupgraders.com/api/export/LFA-spawt?format=public-brand` : un export
 anonyme limité aux champs publics choisis, jamais l'export privé de stratégie.
-Le téléchargement Android lit aussi le manifeste public décrit ci-dessous.
 
-### Téléchargement Android automatique
+### Google Play et aide Android
 
-Les deux boutons lisent `latest.json` dans la branche `android-releases` du dépôt
-`xtincell/spawt-ci-mobile-v1-mvp`. Le workflow `android-release.yml` met à jour ce
-manifeste après publication de l'APK, contrôle de son empreinte GitHub, vérification
-de la signature et réussite de la recette native. Un commit ou une compilation
-non publiée ne modifie pas le bouton. La version et le lien avancent ensemble.
+Les liens, boutons, QR et métadonnées de téléchargement ciblent la fiche Google Play de `com.upgraders.spawt`. Seule la page publique `/aide/telechargement` propose le téléchargement direct. Le lien vers le fichier signé est disponible sans formulaire dès le HTML initial.
 
-Lecture au chargement, au retour dans l'onglet et toutes les cinq minutes visibles ;
-le cache du CDN peut ajouter quelques minutes. Aucun redéploiement du site n'est
-requis pour les publications suivantes. Les réponses invalides ou plus anciennes
-sont refusées. En cas d'indisponibilité, la page garde le dernier lien reçu et un
-nouveau chargement dispose de l'APK embarqué par `scripts/android-release.json`.
-Ce repli local est renouvelé lors des déploiements du site.
+La version est figée dans `scripts/android-release.json`. Avant tout changement, vérifier le paquet, la version, le certificat de signature approuvé, la taille et le SHA-256. Confirmer la compatibilité Play séparément. Le manifeste distant ne pilote plus la vitrine.
+
+Le build web est indépendant des archives. Le script de téléchargement prépare les versions courantes stable et bêta séparément des archives. La page bêta existante est préservée sans promotion ni lien direct vers un fichier. En cas d’erreur, conserver l’image en service. Ne jamais remplacer une image avec un binaire absent. Le lien stable `spawt-latest.apk` reste une redirection interne vers le fichier vérifié.
+
+**Préservation des archives avant livraison**
+
+Conserver l’image précédente par empreinte et vérifier les routes historiques, sans retrait ni promotion automatique. La production sans stockage persistant garde une couche Docker indépendante pour les neuf archives locales. Avant de choisir explicitement ANDROID_ARCHIVES=mounted à la place, monter les fichiers historiques locaux et leurs empreintes vérifiées sous `/srv/spawt-archives/downloads` en lecture seule, indépendamment du répertoire de la version courante. Les huit renvois historiques publics déjà déclarés restent inchangés. Pour une préparation explicitement demandée dans un dossier vide, l’option `--with-archives` inclut aussi les fichiers marqués `retainedLocally`. Vérifier le montage, les réponses HTTP et les empreintes en préproduction. En cas de divergence, conserver ou rétablir l’image et le montage précédents.
+
+Recette locale dans un répertoire de test avec Node 20+, Chromium et Playwright Python
+
+```sh
+npm ci --ignore-scripts
+npm run lint:vocab
+npm test -- --maxWorkers=2 --minWorkers=1
+npm run build
+export ANDROID_OUTPUT_DIR="$(mktemp -d)"
+ANDROID_ROUTES_PATH="$ANDROID_OUTPUT_DIR/routes.conf" node scripts/fetch-android.mjs
+python3 scripts/qa-play-faq.py
+```
+
+L’ancien scénario `qa-funnel-isole.py` décrit le pilote historique avec réception mesurée. Il ne constitue plus la recette de la vitrine.
 
 La carte **Connexions → Page publique** de La Fusée permet de relire le nom,
 le titre, la promesse, la présentation et les liens, puis de publier une édition.
@@ -270,7 +278,7 @@ valeur restent ouverts ; le dernier reçu n’est pas persistant après fermetur
 
 `/carte` lit désormais les fiches publiques depuis cette même base. Les lieux collectés peuvent être publiés sans note ni prix. Ceux sans coordonnées restent dans la liste avec « Localisation à préciser » ; aucun point n'est inventé. La source statique historique reste une archive et n'alimente plus la carte.
 
-Les boutons Android continuent de suivre exclusivement le manifeste des publications validées. Le contrôle du site et la recette de l'APK sont deux vérifications distinctes.
+Historique de la diffusion Android antérieure à la FAQ.
 
 
 ## Mise à jour Envies — préparée le 22 octobre 2026
@@ -279,4 +287,4 @@ Les boutons Android continuent de suivre exclusivement le manifeste des publicat
 
 `/.well-known/assetlinks.json` lie le domaine au certificat de signature Android déjà livré. Contrôler ce certificat sur chaque candidat. `/statut` relit aussi les menus et les coordonnées validées ; un zéro n’est pas une erreur, un 404 de nouvelle table signifie que la migration manque.
 
-Les deux boutons conservent le circuit `android-releases/latest.json`. Cette préparation ne change ni ce manifeste ni l’APK actuellement distribué (build 40). Les nouveaux liens app/web doivent être reçus avant de publier le build 41.
+Le circuit automatique de cette ancienne édition est remplacé par la procédure Google Play et aide Android ci-dessus.

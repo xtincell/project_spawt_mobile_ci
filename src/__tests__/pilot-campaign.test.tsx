@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import App from "../App";
-import { FALLBACK_ANDROID_RELEASE } from "../lib/android-release";
+import { playStoreLink } from "../lib/store-links";
+import { campaignEntry } from "../lib/pilot-entry";
 import { validResumeToken } from "../lib/pilot-journey";
 
 const token = "233af3e8-a4cf-4522-a452-1fad03e45cf5";
@@ -35,18 +36,17 @@ it.each(["facebook", "instagram"])("relie une arrivée %s au clic explicite et �
   const url = campaign(source);
   const {unmount} = renderLanding(url);
   expect(getHero().getByRole("heading", {name: "Envie d’un brunch ?"})).toBeVisible();
-  const cta = getHero().getByRole("link", {name:/Télécharger l’APK/i});
+  const cta = getHero().getByRole("link", {name:/Voir sur Google Play/i});
   expect(cta.closest("#telecharger")).toBeTruthy();
-  expect(cta).toHaveAttribute("download", FALLBACK_ANDROID_RELEASE.fileName);
-  expect(cta).toHaveAttribute("href", "/downloads/" + FALLBACK_ANDROID_RELEASE.fileName);
-  expect(cta.closest(".pilot-offer")).toHaveTextContent("build " + FALLBACK_ANDROID_RELEASE.build);
-  expect(cta.closest(".pilot-offer")).toHaveTextContent(new Intl.NumberFormat("fr-FR", {maximumFractionDigits:1}).format(FALLBACK_ANDROID_RELEASE.bytes/1e6) + " Mo");
+  expect(cta).not.toHaveAttribute("download");
+  expect(cta).toHaveAttribute("href", playStoreLink(campaignEntry(window.location.search)));
+  expect(cta.closest(".pilot-offer")).not.toHaveTextContent("APK");
   expect(actions.map(a=>a.p_action)).toEqual(["arrival"]);
   expect(actions[0]).toMatchObject({p_source: source, p_campaign:"abidjan_beta_20261204", p_medium:"paid_social", p_creative:"pancakes_v2"});
   expect(validResumeToken(actions[0].p_visit_key)).toBe(true);
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
-  // Keep jsdom on the landing tab, as a real APK download does.
+
   cta.addEventListener("click", event=>event.preventDefault());
   fireEvent.click(cta);
   fireEvent.click(cta);
@@ -54,9 +54,9 @@ it.each(["facebook", "instagram"])("relie une arrivée %s au clic explicite et �
   expect(await within(dialog).findByText(code)).toBeVisible();
   expect(within(dialog).getByRole("link", {name:"Ouvrir SPAWT après installation"})).toHaveAttribute("href","https://spawt.online/reprendre/"+token);
   expect(actions.map(a=>a.p_action)).toEqual(["arrival","download_click"]);
-  // The browser downloads the APK itself: the page never pulls the file into memory.
+
   expect(vi.mocked(fetch).mock.calls.some(([input]) => String(input).includes("/downloads/"))).toBe(false);
-  expect(within(dialog).getByText(/Le fichier a été confié au navigateur/)).toBeVisible();
+  expect(within(dialog).queryByText(/APK|Autoriser cette source/)).toBeNull();
   expect(actions[1].p_visit_key).toBe(actions[0].p_visit_key);
   fireEvent.click(within(dialog).getByRole("button", {name:"Fermer"}));
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -67,12 +67,10 @@ it.each(["facebook", "instagram"])("relie une arrivée %s au clic explicite et �
   expect(actions).toHaveLength(2);
 });
 
-it("propose le quiz du Palais à un iPhone Instagram et garde la visite à l’étape arrivée", async () => {
+it("garde le lien Play et l’aide sur iPhone sans ouvrir de dialogue", () => {
   renderLanding(campaign("instagram"), "iPhone; Instagram");
-  expect(getHero().getByRole("link", {name:"Fais le quiz du Palais"})).toHaveAttribute("href","https://quiz.spawt.online");
-  expect(getHero().getByText(/arrive bientôt sur iPhone/)).toBeVisible();
-  expect(screen.queryByRole("link",{name:/Télécharger l’APK/})).not.toBeInTheDocument();
-  expect(getHero().queryByRole("link",{name:/App Store|Google Play/})).not.toBeInTheDocument();
+  expect(getHero().getByRole("link", {name:"Voir sur Google Play"})).toHaveAttribute("href",playStoreLink(campaignEntry(window.location.search)));
+  expect(getHero().getByRole("link",{name:"Problème de téléchargement ?"})).toBeVisible();
   expect(actions.map(a=>a.p_action)).toEqual(["arrival"]);
 });
 
@@ -80,7 +78,7 @@ it("transmet seulement le lien de campagne public à un autre téléphone", asyn
   const writeText = vi.fn().mockResolvedValue(undefined);
   Object.defineProperty(navigator, "clipboard", {value: {writeText}, configurable: true});
   renderLanding(campaign("facebook") + "&token=secret", "Mozilla/5.0 (Windows NT 10.0)");
-  const cta = getHero().getByRole("link", {name:/Télécharger l’APK/});
+  const cta = getHero().getByRole("link", {name:/Voir sur Google Play/});
   expect(screen.queryByRole("dialog")).toBeNull();
   cta.addEventListener("click", event => event.preventDefault());
   fireEvent.click(cta);
@@ -89,28 +87,28 @@ it("transmet seulement le lien de campagne public à un autre téléphone", asyn
   expect(handoff.queryByText(code)).toBeNull();
   fireEvent.click(handoff.getByRole("button", {name:"Copier le lien"}));
   expect(await handoff.findByText("Lien copié.")).toBeVisible();
-  expect(writeText).toHaveBeenCalledWith("https://spawt.online" + campaign("facebook"));
+  expect(writeText).toHaveBeenCalledWith(playStoreLink(campaignEntry(window.location.search)));
 });
 
 it("laisse sélectionner le code quand le navigateur intégré refuse le presse-papiers", async () => {
   const writeText = vi.fn().mockRejectedValue(new Error("Permission refusée"));
   Object.defineProperty(navigator, "clipboard", {value: {writeText}, configurable: true});
   renderLanding(campaign("instagram"));
-  const cta = getHero().getByRole("link", {name:/Télécharger l’APK/});
+  const cta = getHero().getByRole("link", {name:/Voir sur Google Play/});
   cta.addEventListener("click", event => event.preventDefault());
   fireEvent.click(cta);
   fireEvent.click(await screen.findByRole("button", {name:"Copier le code"}));
   const field = await screen.findByRole("textbox", {name:"Code à copier"});
   expect(field).toHaveValue(code);
   expect(field).toHaveFocus();
-  expect(screen.getByText(/Depuis Instagram, le téléchargement peut ne pas partir/)).toBeInTheDocument();
+  expect(screen.getByText(/Depuis Instagram, si la fiche/)).toBeInTheDocument();
 });
 
-it("garde le réseau explicite et l’APK disponible quand l’attribution est indisponible", async () => {
+it("garde le réseau explicite et Google Play accessible quand l’attribution est indisponible", async () => {
   clickStatus = 503;
   renderLanding("/?utm_source=facebook&utm_content=pancakes_v2#telecharger");
   expect(getHero().getByRole("heading",{name:"Ce soir, on mange où ?"})).toBeVisible();
-  const cta = getHero().getByRole("link",{name:/Télécharger l’APK/});
+  const cta = getHero().getByRole("link",{name:/Voir sur Google Play/});
   cta.addEventListener("click",event=>event.preventDefault());
   fireEvent.click(cta);
   const retry = await screen.findByRole("button",{name:"Retrouver mon code"});
@@ -129,7 +127,7 @@ it("utilise des octets aléatoires sur un navigateur sans randomUUID et évite u
   first.unmount(); sessionStorage.clear(); actions.length=0;
   vi.stubGlobal("crypto", undefined);
   renderLanding(campaign("instagram"));
-  const download = getHero().getByRole("link",{name:/Télécharger l’APK/});
+  const download = getHero().getByRole("link",{name:/Voir sur Google Play/});
   download.addEventListener("click",event=>event.preventDefault());
   fireEvent.click(download);
   await waitFor(()=>expect(screen.getByRole("button",{name:"Retrouver mon code"})).toBeVisible());

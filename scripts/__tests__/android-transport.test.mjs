@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'n
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fetchVerifiedRelease, renderDownloadRoutes, validateDownloadConfig, validateRelease, validateBetaRelease } from '../fetch-android.mjs';
+import { buildReleases, releaseTransport, fetchVerifiedRelease, renderDownloadRoutes, validateDownloadConfig, validateRelease, validateBetaRelease } from '../fetch-android.mjs';
 
 const current = JSON.parse(readFileSync(new URL('../android-release.json', import.meta.url)));
 const history = JSON.parse(readFileSync(new URL('../android-history.json', import.meta.url)));
@@ -105,4 +105,27 @@ it('keeps the signed beta download independent of the stable route', async () =>
   const output = directory();
   await fetchVerifiedRelease(beta, output, async () => new Response(bytes));
   expect(readFileSync(path.join(output, beta.fileName))).toEqual(bytes);
+});
+describe('Build de la vitrine', () => {
+  it('prépare seulement le fichier courant et conserve la liste des archives', () => {
+    expect(buildReleases(current, history)).toEqual([current]);
+    const all = buildReleases(current, history, true);
+    expect(all).toEqual(validateDownloadConfig(current, history));
+    expect(all.some(r => r.build === 64)).toBe(true);
+    expect(renderDownloadRoutes(current, history)).not.toContain(current.url);
+  });
+  it('ne transmet aucune redirection tierce au navigateur', async () => {
+    const transport = vi.fn(async () => Response.redirect("https://example.org/other", 302));
+    await expect(releaseTransport(current.url, {}, transport)).rejects.toThrow('Unexpected asset host');
+    expect(transport).toHaveBeenCalledTimes(1);
+  });
+  it('vérifie les octets du CDN sans accepter de seconde redirection', async () => {
+    const transport = vi.fn().mockResolvedValueOnce(Response.redirect('https://release-assets.githubusercontent.com/test',302))
+      .mockResolvedValueOnce(new Response(bytes));
+    const output = directory();
+    await fetchVerifiedRelease(fixture,output,(url,init) => releaseTransport(url,init,transport));
+    expect(transport.mock.calls[1][1]).toMatchObject({redirect:'manual',credentials:'omit'});
+    expect(readFileSync(path.join(output, fixture.fileName))).toEqual(bytes);
+    await expect(fetchVerifiedRelease(fixture, output, async () => new Response(bytes,{status:206}))).rejects.toThrow('HTTP 206');
+  });
 });

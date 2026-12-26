@@ -31,7 +31,7 @@ export function BrandHero({ variant = "warm" }: { variant?: "warm" | "dark" }) {
 
       <div className="brand-hero__actions">
         <p className="brand-hero__download-title">Emporte SPAWT avec toi.</p>
-        <StoreBadges downloadOrigin="https://spawt.online" />
+        <StoreBadges />
         <p className="brand-hero__availability">Gratuit pour les spawters. Android disponible, iOS à venir.</p>
         <Link className="brand-hero__web-link" to="/carte">Un premier tour sur la carte <span aria-hidden="true">↗</span></Link>
       </div>

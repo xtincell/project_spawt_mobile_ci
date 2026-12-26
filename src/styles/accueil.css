@@ -171,3 +171,12 @@
 .accueil-installer .pilot-offer > button.pilot-verify { text-align: center; }
 /* Sur un écran étroit, les deux boutons passent l'un sous l'autre au lieu de déborder. */
 .accueil-installer-action, .pilot-offer, .pilot-offer__stores { max-width: 100%; min-width: 0; }
+
+.pilot-offer a.play-help {
+  display: inline-flex; align-items: center; min-height: 44px;
+  color: inherit; font: 600 14px/1.4 var(--font-body);
+  text-decoration: underline; text-underline-offset: .24em;
+}
+.pilot-offer a.play-help:hover { text-decoration-thickness: 2px; }
+.pilot-offer a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.eh-hero .pilot-offer a.play-help { color: var(--reference-cream); }

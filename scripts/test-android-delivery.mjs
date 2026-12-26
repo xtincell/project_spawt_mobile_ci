@@ -15,9 +15,11 @@ const name = `spawt-download-test-${process.pid}`;
 const data = Buffer.concat([Buffer.from('PK'), Buffer.from(Array.from({ length: 8190 }, (_, index) => index % 251))]);
 chmodSync(folder, 0o755);
 mkdirSync(path.join(folder, 'downloads'));
+mkdirSync(path.join(folder, 'archives', 'downloads'), {recursive:true});
 for (const release of validateDownloadConfig(current, history)) {
-  writeFileSync(path.join(folder, 'downloads', release.fileName), data);
-  writeFileSync(path.join(folder, 'downloads', `${release.fileName}.sha256`), `${createHash('sha256').update(data).digest('hex')}  ${release.fileName}\n`);
+  const target = release === current ? folder : path.join(folder, 'archives');
+  writeFileSync(path.join(target, 'downloads', release.fileName), data);
+  writeFileSync(path.join(target, 'downloads', `${release.fileName}.sha256`), `${createHash('sha256').update(data).digest('hex')}  ${release.fileName}\n`);
 }
 writeFileSync(path.join(folder, 'routes.conf'), renderDownloadRoutes(current, history));
 writeFileSync(path.join(folder, 'index.html'), 'SPAWT fixture');
@@ -28,6 +30,7 @@ try {
     '-v', `${root}/security-headers.conf:/etc/nginx/security-headers.conf:ro`,
     '-v', '/tmp/public-share-headers.conf:/etc/nginx/public-share-headers.conf:ro',
     '-v', `${folder}/routes.conf:/etc/nginx/android-downloads.conf:ro`,
+    '-v', `${folder}/archives:/srv/spawt-archives:ro`,
     '-v', `${folder}:/usr/share/nginx/html:ro`, 'nginx:alpine'], { stdio: 'pipe' });
   started = true;
   const origin = 'http://' + execFileSync('docker', ['port', name, '80/tcp'], { encoding: 'utf8' }).trim();

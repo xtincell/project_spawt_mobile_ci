@@ -1,8 +1,8 @@
 import { communityPlaces } from "./community-places";
-import { RESTAURATEURS_PATH } from "./config";
+import { RESTAURATEURS_PATH, DOWNLOAD_HELP, PLAYSTORE_URL } from "./config";
 
 export const origin = "https://spawt.online";
-export const downloadPath = "/downloads/spawt-latest.apk";
+export const downloadPath = PLAYSTORE_URL;
 export const placePath = (slug: string) => slug === "le-cha" ? "/ouvrir/avis/le-cha-alexandre" : "/trouvailles/" + slug;
 export const legalPages = [
   ["/legal/confidentialite", "Politique de confidentialité", "Comment SPAWT traite les données et comment exercer tes droits."],
@@ -32,6 +32,7 @@ const restaurateurs: PageMeta = {
 export const publicPages: PageMeta[] = [
   home,
   restaurateurs,
+  { path: DOWNLOAD_HELP, title: "Aide au téléchargement Android | SPAWT", description: "Résous les problèmes de téléchargement de SPAWT sur Android et retrouve les conseils d’installation." },
   ...places,
   ...legalPages.map(([path, name, description]) => ({ path, title: name + " | SPAWT", description })),
 ];
@@ -40,7 +41,7 @@ export const missingMeta = { title: "Page introuvable | SPAWT", description: "Re
 export function pageMeta(pathname: string): PageMeta {
   const path = pathname.replace(/\/+$/, "") || "/";
   if (path.startsWith("/reprendre/")) return resumeMeta;
-  if (path === "/beta") return { title: "SPAWT Bêta · Application d’essai pour Android", description: "Télécharge l’APK signé de SPAWT Bêta et découvre les nouveautés de l’application.", noindex: true };
+  if (path === "/beta") return { title: "SPAWT Bêta · Application d’essai pour Android", description: "Informations pour les participants au programme de test de SPAWT.", noindex: true };
   if (path === "/statut") return { title: "Statut des services | SPAWT", description: "Consulte l’état des services de SPAWT.", noindex: true };
   if (path === "/trouvailles/le-cha") return places[0];
   return publicPages.find(page => page.path === path) ?? missingMeta;
@@ -48,7 +49,7 @@ export function pageMeta(pathname: string): PageMeta {
 export const softwareApplication = {
   "@context": "https://schema.org", "@type": "SoftwareApplication", "@id": origin + "/#application",
   name: "SPAWT", operatingSystem: "Android", applicationCategory: "LifestyleApplication",
-  inLanguage: "fr", url: origin + "/", description: home.description, downloadUrl: origin + downloadPath,
+  inLanguage: "fr", url: origin + "/", description: home.description, downloadUrl: downloadPath,
   image: origin + "/partage/spawt.jpg", offers: { "@type": "Offer", price: "0", priceCurrency: "XOF" },
 };
 export function metaTags(page: PageMeta) {

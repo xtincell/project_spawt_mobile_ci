@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useLocation, useParams } from "react-router";
-import ApkDownload from "./ApkDownload";
+import PlayDownload from "./PlayDownload";
 import { placeSharePath } from "../lib/store-links";
 import TrouvailleCard, { PhotoCredit, type BandeauPlace, type PlaceFacts, type Side, type Visitor } from "./TrouvailleCard";
 import SpawterReviewSticker from "./SpawterReviewSticker";
@@ -115,7 +115,7 @@ function PlacePanel({ place, reader, bandeau, visitor }: { place: CommunityPlace
     <div className="lecha-card-wrap" ref={card}>
       <TrouvailleCard place={place} reviews={reviews} facts={facts} side={side} onSide={setSide}
         giveHref={giveHref} ficheHref={ficheHref} bandeau={bandeau} visitor={visitor} />
-      {reader && <div id="installer" className="lecha-install"><ApkDownload className="accueil-lien" /></div>}
+      {reader && <div id="installer" className="lecha-install"><PlayDownload className="accueil-lien" /></div>}
     </div>
   </div>;
 }

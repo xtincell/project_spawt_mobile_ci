@@ -15,6 +15,16 @@ COPY scripts/android-history.json /android-history.json
 COPY scripts/android-beta-release.json /android-beta-release.json
 RUN node /fetch-android.mjs
 
+# The current server has no persistent volume. Keep its historical binaries
+# in a separate layer. A verified read-only volume can replace that layer.
+FROM node:20-alpine AS android-archives
+COPY scripts/fetch-android.mjs /fetch-android.mjs
+COPY scripts/android-release.json /android-release.json
+COPY scripts/android-history.json /android-history.json
+COPY scripts/android-beta-release.json /android-beta-release.json
+ARG ANDROID_ARCHIVES=embedded
+RUN mkdir -p /android && case "$ANDROID_ARCHIVES" in embedded) node /fetch-android.mjs --archives-only ;; mounted) true ;; *) exit 1 ;; esac
+
 # ── Étape 1 : build ────────────────────────────────────────────────
 FROM node:20-alpine AS build
 WORKDIR /app
@@ -23,7 +33,6 @@ WORKDIR /app
 ARG VITE_SUPABASE_URL
 ARG VITE_SUPABASE_ANON_KEY
 ARG VITE_APPSTORE_URL
-ARG VITE_PLAYSTORE_URL
 ARG VITE_QUIZ_URL
 ARG VITE_PAYMENT_MOCK
 # Rideau d'avant-lancement : « true » = ecran Bientot sauf pour l'equipe
@@ -32,7 +41,6 @@ ARG VITE_PREVIEW_GATE
 ENV VITE_SUPABASE_URL=$VITE_SUPABASE_URL \
     VITE_SUPABASE_ANON_KEY=$VITE_SUPABASE_ANON_KEY \
     VITE_APPSTORE_URL=$VITE_APPSTORE_URL \
-    VITE_PLAYSTORE_URL=$VITE_PLAYSTORE_URL \
     VITE_QUIZ_URL=$VITE_QUIZ_URL \
     VITE_PAYMENT_MOCK=$VITE_PAYMENT_MOCK \
     VITE_PREVIEW_GATE=$VITE_PREVIEW_GATE
@@ -56,6 +64,7 @@ COPY security-headers.conf /etc/nginx/security-headers.conf
 COPY --from=build /tmp/public-share-headers.conf /etc/nginx/public-share-headers.conf
 COPY --from=build /app/dist /usr/share/nginx/html
 COPY --from=android-release /android /usr/share/nginx/html/downloads
+COPY --from=android-archives /android /srv/spawt-archives/downloads
 
 EXPOSE 80
 # 127.0.0.1 explicitement, pas `localhost` : sous Alpine, localhost résout

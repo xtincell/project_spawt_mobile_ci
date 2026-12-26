@@ -86,7 +86,7 @@ export default function DirectionB() {
         </div>
         <div className="db-download-content">
           <p>SPAWT est gratuit pour les spawters. Télécharge l’application et donne une suite à tes envies.</p>
-          <StoreBadges downloadOrigin="https://spawt.online" />
+          <StoreBadges />
           <p className="db-download-note">Tu peux aussi commencer ici, avec <Link to="/carte">la carte des spots</Link>.</p>
         </div>
       </section>

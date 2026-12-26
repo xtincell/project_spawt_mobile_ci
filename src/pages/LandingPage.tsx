@@ -72,7 +72,7 @@ function Hero() {
             <StoreBadges />
           </div>
           <p className="hero__note">
-            La version Android est disponible en téléchargement direct. iOS arrive bientôt. Découvre aussi{" "}
+            Retrouve la fiche Android sur Google Play. Découvre aussi{" "}
             <a href={QUIZ_URL} target="_blank" rel="noreferrer">
               le quiz du Palais
             </a>
@@ -305,9 +305,7 @@ function Telechargement() {
         />
         <h2 className="section-title">SPAWT dans ta poche</h2>
         <p className="section-lede">
-          Télécharge la dernière version Android au format APK.
-          L&rsquo;installation se fait directement depuis le fichier téléchargé.
-          La version iOS arrive bientôt.
+          Consulte la fiche de SPAWT sur Google Play depuis ton téléphone Android.
         </p>
         <StoreBadges />
       </div>

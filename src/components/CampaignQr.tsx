@@ -1,9 +1,10 @@
 import qr from "qrcode-generator";
 import { useMemo } from "react";
-import { type Entry, publicPilotLink } from "../lib/pilot-entry";
+import { playStoreLink } from "../lib/store-links";
+import { type Entry } from "../lib/pilot-entry";
 
 export function CampaignQr({ entry, size, alt }: { entry: Entry; size: number; alt: string }) {
-  const link = publicPilotLink(entry);
+  const link = playStoreLink(entry);
   const src = useMemo(() => {
     const image = qr(0, "M");
     image.addData(link, "Byte");

@@ -1,41 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import pinnedRelease from "../../../scripts/android-release.json";
-import { ANDROID_CHANNEL_URL } from "../../lib/android-release";
+import { playStoreLink } from "../../lib/store-links";
 import { PublicBrandProvider } from "../../lib/public-brand";
 import { BrandHero } from "../proposals/BrandHero";
 import { ShowcaseHero } from "../proposals/DirectionC";
 import App from "../../App";
 
-const nextBuild = pinnedRelease.build + 1;
-const nextFileName = `spawt-1.1.2-build${nextBuild}.apk`;
-const nextDownloadUrl = `https://github.com/xtincell/spawt-ci-mobile-v1-mvp/releases/download/local-build-android-2026-10-29-${nextBuild}/${nextFileName}`;
-const mirror = "/downloads/" + nextFileName;
-const nextRelease = {
-  ...pinnedRelease,
-  schemaVersion: 1,
-  packageName: "com.upgraders.spawt",
-  version: "1.1.2",
-  build: nextBuild,
-  buildDate: "2026-10-29",
-  fileName: nextFileName,
-  url: nextDownloadUrl,
-};
-
-beforeEach(() => {
-  vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, options?: RequestInit) => {
-    const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
-    if (url === mirror && options?.method === "HEAD") return new Response(null, {headers:{
-      "Content-Type":"application/vnd.android.package-archive", "Content-Length":String(nextRelease.bytes), "Accept-Ranges":"bytes",
-    }});
-    if (url === mirror + ".sha256") return new Response(nextRelease.sha256 + "  " + nextFileName + "\n");
-    return url === ANDROID_CHANNEL_URL
-      ? new Response(JSON.stringify(nextRelease), {status: 200})
-      : new Response("", {status: 503});
-  }));
-});
-
+beforeEach(() => { vi.stubGlobal("fetch", vi.fn(async () => new Response("", {status: 503}))); });
 afterEach(() => { vi.unstubAllGlobals(); });
 
 function renderHero(variant: "warm" | "dark") {
@@ -50,14 +22,14 @@ function expectCurrentVisual(carousel: HTMLElement, name: string) {
 }
 
 function expectDownloadAvailable() {
-  const download = screen.getByRole("link", {name: /Télécharger SPAWT pour Android/i});
+  const download = screen.getByRole("link", {name: /Google Play/i});
   expect(download).toBeVisible();
-  expect(new URL((download as HTMLAnchorElement).href).pathname).toBe(mirror);
-  expect(download).toHaveAttribute("download", nextFileName);
+  expect(download).toHaveAttribute("href", playStoreLink());
+  expect(download).not.toHaveAttribute("download");
 }
 
 describe("BrandHero — découverte sans perdre le téléchargement", () => {
-  it("relie les trois repères d’accueil aux bonnes fiches et à la même release Android", async () => {
+  it("relie les trois repères d’accueil aux bonnes fiches et à la même fiche Google Play", async () => {
     window.history.replaceState({}, "", "/");
     render(<App />);
     const hero = within(await screen.findByRole("region", { name: "Les spawts d’Abidjan" }));
@@ -66,13 +38,13 @@ describe("BrandHero — découverte sans perdre le téléchargement", () => {
     expect(hero.getByRole("link", { name: "Voir la fiche de Villa le Prisé" })).toHaveAttribute("href", "/lieu/5fc3912f-d79a-5b6c-b263-2bfbaf2d820e");
 
     function checkDownloads() {
-      const downloads = screen.getAllByRole("link", { name: "Télécharger l’APK" });
+      const downloads = screen.getAllByRole("link", { name: "Voir sur Google Play" });
       expect(downloads).toHaveLength(2);
-      expect(hero.getByRole("link", { name: "Télécharger l’APK" })).toBe(downloads[0]);
+      expect(hero.getByRole("link", { name: "Voir sur Google Play" })).toBe(downloads[0]);
       for (const download of downloads) {
         expect(download).toBeVisible();
-        expect(new URL((download as HTMLAnchorElement).href).pathname).toBe(mirror);
-        expect(download).toHaveAttribute("download", nextFileName);
+        expect(download).toHaveAttribute("href", playStoreLink());
+        expect(download).not.toHaveAttribute("download");
       }
     }
     await waitFor(checkDownloads);
@@ -90,14 +62,14 @@ describe("BrandHero — découverte sans perdre le téléchargement", () => {
     const legal = within(screen.getByRole("contentinfo"));
     expect(legal.getByRole("link", { name: "Supprimer mon compte" })).toHaveAttribute("href", "/legal/suppression-compte");
     expect(legal.getByRole("link", { name: "Confidentialité" })).toHaveAttribute("href", "/legal/confidentialite");
-    // Google Play en second choix, partout la même fiche ; pas d'App Store tant que l'app n'y est pas.
+    // Google Play en seul choix, partout la même fiche ; pas d'App Store tant que l'app n'y est pas.
     const play = screen.getAllByRole("link", { name: /google play/i });
     expect(play.length).toBeGreaterThanOrEqual(3);
     for (const link of play) expect(link.getAttribute("href")).toMatch(/^https:\/\/play\.google\.com\/store\/apps\/details\?id=com\.upgraders\.spawt&referrer=/);
     expect(screen.queryByRole("link", { name: /app store/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /carte des adresses/i })).not.toBeInTheDocument();
   });
-  it("ouvre la nouvelle composition sur la photo et garde la version Android courante pendant la navigation", async () => {
+  it("ouvre la nouvelle composition sur la photo et garde la fiche Google Play pendant la navigation", async () => {
     render(<MemoryRouter><PublicBrandProvider><ShowcaseHero /></PublicBrandProvider></MemoryRouter>);
     const carousel = screen.getByRole("region", {name: "L’univers SPAWT"});
     await waitFor(expectDownloadAvailable);
@@ -111,7 +83,7 @@ describe("BrandHero — découverte sans perdre le téléchargement", () => {
     expectCurrentVisual(carousel, "À table");
     expectDownloadAvailable();
   });
-  it.each(["warm", "dark"] as const)("garde l’APK courant accessible pendant toute la navigation dans la variante %s", async variant => {
+  it.each(["warm", "dark"] as const)("garde Google Play accessible pendant toute la navigation dans la variante %s", async variant => {
     renderHero(variant);
     const carousel = screen.getByRole("region", {name: "L’univers SPAWT"});
     expect(carousel).toHaveAttribute("aria-roledescription", "carrousel");

@@ -64,11 +64,11 @@ export function renderDownloadRoutes(current, history, beta = null) {
   return '# Generated from the pinned release and the exact public asset allowlist.\n' + routes.join('\n');
 }
 
-export async function fetchVerifiedRelease(release, output, fetcher = fetch) {
+export async function fetchVerifiedRelease(release, output, fetcher = releaseTransport) {
   if (release?.fileName?.startsWith('spawt-beta-')) validateBetaRelease(release);
   else validateRelease(release);
   const response = await fetcher(release.url, { credentials: 'omit', signal: AbortSignal.timeout(180000) });
-  if (!response.ok) throw new Error(`Android release HTTP ${response.status}`);
+  if (response.status !== 200) throw new Error(`Android release HTTP ${response.status}`);
   if (!response.body) throw new Error('Android release body missing');
   mkdirSync(output, { recursive: true });
   const destination = path.join(output, release.fileName);
@@ -96,16 +96,36 @@ export async function fetchVerifiedRelease(release, output, fetcher = fetch) {
   }
 }
 
+// The stable and beta channels are separate from the archives. Archive maintenance is a separate operation.
+export function buildReleases(current, history, includeArchives = false) {
+  const local = validateDownloadConfig(current, history);
+  return includeArchives ? local : [current];
+}
+
+// A release URL is never returned to the browser. The signed GitHub asset URL
+// stays in memory and the final bytes must match the reviewed digest.
+export async function releaseTransport(url, init, transport = fetch) {
+  const options = { ...init, redirect: 'manual', credentials: 'omit' };
+  const first = await transport(url, options);
+  if (first.status !== 302) return first;
+  const asset = new URL(first.headers.get('location'));
+  if (asset.origin !== 'https://release-assets.githubusercontent.com' || asset.username || asset.password)
+    throw new Error('Unexpected asset host');
+  return transport(asset.href, options);
+}
+
 async function main() {
   const current = JSON.parse(readFileSync(new URL('./android-release.json', import.meta.url), 'utf8'));
   const history = JSON.parse(readFileSync(new URL('./android-history.json', import.meta.url), 'utf8'));
   const beta = JSON.parse(readFileSync(new URL('./android-beta-release.json', import.meta.url), 'utf8'));
-  const releases = validateDownloadConfig(current, history);
-  if (beta) releases.push(validateBetaRelease(beta));
+  const archiveOnly = process.argv.includes('--archives-only');
+  const releases = archiveOnly ? validateDownloadConfig(current, history).slice(1)
+    : buildReleases(current, history, process.argv.includes('--with-archives'));
+  if (!archiveOnly && beta) releases.push(validateBetaRelease(beta));
   if (!process.argv.includes('--routes-only')) {
     const output = process.env.ANDROID_OUTPUT_DIR || '/android';
     for (const release of releases) console.log(JSON.stringify(await fetchVerifiedRelease(release, output)));
   }
-  writeFileSync(process.env.ANDROID_ROUTES_PATH || '/android-downloads.conf', renderDownloadRoutes(current, history, beta));
+  if (!archiveOnly) writeFileSync(process.env.ANDROID_ROUTES_PATH || '/android-downloads.conf', renderDownloadRoutes(current, history, beta));
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

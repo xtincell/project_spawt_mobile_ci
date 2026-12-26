@@ -28,7 +28,8 @@ import DirectionA from "./pages/proposals/DirectionA";
 import DirectionB from "./pages/proposals/DirectionB";
 import Accueil, { AccueilHeader } from "./pages/Accueil";
 import Restaurateurs from "./pages/Restaurateurs";
-import { RESTAURATEURS_PATH } from "./lib/config";
+import DownloadHelp from "./pages/DownloadHelp";
+import { DOWNLOAD_HELP, RESTAURATEURS_PATH } from "./lib/config";
 import DirectionC, { ShowcaseHeader } from "./pages/proposals/DirectionC";
 
 export default function App() {
@@ -38,6 +39,7 @@ export default function App() {
       <Routes>
         <Route element={<Layout header={<AccueilHeader />} className="accueil-layout" />}>
           <Route path="/" element={<Accueil />} />
+          <Route path={DOWNLOAD_HELP} element={<DownloadHelp />} />
           <Route path={RESTAURATEURS_PATH} element={<Restaurateurs />} />
           <Route path="/ouvrir/avis/le-cha-alexandre" element={<LeChaReview reader />} />
           <Route path="/trouvailles/:slug" element={<LeChaReview reader />} />

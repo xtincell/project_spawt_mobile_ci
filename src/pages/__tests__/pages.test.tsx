@@ -18,7 +18,7 @@ import ConfidentialitePage from "../legal/ConfidentialitePage";
 import CguPage from "../legal/CguPage";
 import CgvPage from "../legal/CgvPage";
 import SuppressionComptePage from "../legal/SuppressionComptePage";
-import androidRelease from "../../../scripts/android-release.json";
+import { playStoreLink } from "../../lib/store-links";
 
 function renderAt(ui: ReactElement, path = "/") {
   return render(<MemoryRouter initialEntries={[path]}>{ui}</MemoryRouter>);
@@ -62,17 +62,13 @@ describe("LandingPage — contenu", () => {
     expect(screen.getAllByText(/moka/i).length).toBeGreaterThanOrEqual(1);
   });
 
-  it("propose l’APK direct et garde iOS honnêtement indisponible", () => {
+  it("propose uniquement la fiche Google Play", () => {
     renderAt(<LandingPage />);
-    const downloads = screen.getAllByRole("link", { name: /Télécharger SPAWT pour Android/i });
+    const downloads = screen.getAllByRole("link", { name: /Google Play/i });
     expect(downloads).toHaveLength(2);
-    downloads.forEach((link) => {
-      expect(link).toHaveAttribute("href", `/downloads/${androidRelease.fileName}`);
-      expect(link).toHaveAttribute("download", androidRelease.fileName);
-    });
-    expect(screen.getAllByText("iOS")).toHaveLength(2);
-    expect(screen.getAllByText(/bientôt sur/i)).toHaveLength(2);
-    expect(screen.queryByRole("link", { name: /app store|google play/i })).not.toBeInTheDocument();
+    downloads.forEach(link => expect(link).toHaveAttribute("href", playStoreLink()));
+    expect(document.querySelector("a[download]")).toBeNull();
+    expect(screen.queryByRole("link", { name: /app store/i })).not.toBeInTheDocument();
   });
 
   it("pointe vers le quiz du Palais", () => {
