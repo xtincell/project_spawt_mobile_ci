@@ -1,6 +1,6 @@
 // /legal/suppression-compte — Demande de suppression de compte, page PUBLIQUE
 // (accessible sans connexion) exigée par le formulaire Data Safety de Google
-// Play. Deux chemins : en 1 tap dans l'app (Réglages → Supprimer mon compte,
+// Play. Deux chemins : depuis l'app (Réglages → Supprimer mon compte,
 // migration 0029 côté backend), ou par email pour ceux qui n'ont plus l'app.
 
 import { Link } from "react-router";
@@ -10,7 +10,7 @@ import { usePageTitle } from "../../lib/use-page-title";
 const MAILTO = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
   "Suppression de compte SPAWT",
 )}&body=${encodeURIComponent(
-  "Bonjour,\n\nJe demande la suppression de mon compte SPAWT.\nNuméro de téléphone du compte : +225 \n\nMerci.",
+  "Bonjour,\n\nJe demande la suppression de mon compte SPAWT.\n\nMerci.",
 )}`;
 
 export default function SuppressionComptePage() {
@@ -25,23 +25,23 @@ export default function SuppressionComptePage() {
           l'app SPAWT comme au portail spawt.online.
         </p>
 
-        <h2>1. Le plus simple&nbsp;: dans l'app, en un tap</h2>
+        <h2>1. Dans l’application</h2>
         <p>
           Ouvre SPAWT puis&nbsp;: <strong>Profil → Réglages → Supprimer mon
-          compte</strong>. La suppression est traitée directement par nos
-          serveurs&nbsp;: compte, Palais, spawts et Coups de Cœur sont
-          supprimés, tes avis publics sont anonymisés (ils ne portent plus ton
-          nom ni aucun identifiant).
+          compte</strong>. Confirme ta demande. Le message de confirmation
+          indique que la demande a été reçue. L’effacement définitif est
+          une étape distincte. En cas d’erreur, tu peux aussi nous écrire.
         </p>
 
         <h2>2. Tu n'as plus l'app&nbsp;? Par email</h2>
         <p>
           Envoie un email à{" "}
           <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> avec l'objet
-          «&nbsp;Suppression de compte SPAWT&nbsp;» et le{" "}
-          <strong>numéro de téléphone du compte</strong> (indispensable pour
-          t'identifier — on peut te demander une confirmation par SMS sur ce
-          numéro avant d'agir).
+          «&nbsp;Suppression de compte SPAWT&nbsp;». Si tu utilises Google, écris
+          depuis l’adresse liée à ton compte si tu le peux. Si tu n’as plus
+          accès à cette adresse ou à ton numéro, indique-le dans ta demande.
+          Une vérification peut être nécessaire. Ne communique jamais de
+          mot de passe ni de code de connexion.
         </p>
         <p>
           <a className="btn" href={MAILTO}>
@@ -52,16 +52,17 @@ export default function SuppressionComptePage() {
         <h2>3. Délais et ce qui est supprimé</h2>
         <ul>
           <li>
-            Ta demande est traitée sous <strong>30 jours</strong> au maximum.
+            Notre équipe traite ta demande sous <strong>30 jours</strong> au maximum.
           </li>
           <li>
-            Sont supprimés&nbsp;: ton compte, ton numéro, ton Palais, ton
-            historique de spawts et tes favoris.
+            Nous supprimons ton compte SPAWT, les identifiants et
+            l’adresse e-mail qui lui sont associés chez SPAWT, ton numéro,
+            ton Palais, ton historique de spawts et tes favoris. Si tu as
+            utilisé Google, ton compte Google reste intact.
           </li>
           <li>
-            Sont <strong>anonymisés</strong> (et non supprimés)&nbsp;: tes avis
-            publiés, car ils font partie de la mémoire collective de la Meute —
-            plus rien ne permet de remonter à toi.
+            Tes avis publiés restent visibles sous forme <strong>anonymisée</strong>,
+            sans ton nom ni ton identifiant.
           </li>
           <li>
             Sont conservés le temps légal&nbsp;: les factures liées à un

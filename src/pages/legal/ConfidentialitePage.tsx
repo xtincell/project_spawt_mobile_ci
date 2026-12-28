@@ -7,7 +7,7 @@ import { Link } from "react-router";
 import { CONTACT_EMAIL } from "../../lib/config";
 import { usePageTitle } from "../../lib/use-page-title";
 
-const MAJ = "26 juillet 2026";
+const MAJ = "28 décembre 2026";
 
 export default function ConfidentialitePage() {
   usePageTitle("Politique de confidentialité");
@@ -38,9 +38,25 @@ export default function ConfidentialitePage() {
         <h2>2. Ce qu'on collecte, et pourquoi</h2>
         <ul>
           <li>
-            <strong>Ton numéro de téléphone</strong> — pour créer et sécuriser
-            ton compte (connexion par code SMS). Base légale&nbsp;: exécution du
-            contrat.
+            <strong>Connexion avec Google.</strong> Quand tu crées un compte,
+            te connectes ou relies ton profil avec Google, Google transmet à
+            SPAWT ton adresse e-mail et ton identifiant Google. Notre service
+            d’authentification les conserve pour gérer ton compte et tes
+            connexions. Ton adresse apparaît en partie masquée dans les
+            paramètres de connexion.
+          </li>
+          <li>
+            <strong>Ton identifiant SPAWT.</strong> Il relie ton Palais, tes
+            favoris et tes avis à ton profil. Il sert aussi à personnaliser
+            tes suggestions et à analyser l’utilisation de l’application.
+            Pour prévenir notre équipe d’une demande de suppression, notre
+            service peut transmettre cet identifiant à Expo qui relaie la
+            notification aux personnes habilitées.
+          </li>
+          <li>
+            <strong>Ton numéro de téléphone.</strong> Quand tu le renseignes,
+            SPAWT l’utilise pour la vérification de ton compte. Ce traitement
+            repose sur l’exécution du contrat.
           </li>
           <li>
             <strong>Ta localisation</strong> : quand tu utilises SPAWT et
@@ -49,7 +65,8 @@ export default function ConfidentialitePage() {
             un spawt manuel.
           </li>
           <li>
-            <strong>Le Guet sur Android</strong> : si tu choisis de l’activer et
+            <strong>Le Guet sur Android.</strong> Dans les versions qui proposent
+            cette fonction, si tu choisis de l’activer et
             accordes l’autorisation Android de localisation en arrière-plan, ton
             téléphone détecte l’entrée et la sortie de zones autour de lieux,
             même lorsque SPAWT est fermé ou que tu ne l’utilises pas. Le Guet
@@ -92,13 +109,13 @@ export default function ConfidentialitePage() {
 
         <h2>4. Combien de temps on garde tes données</h2>
         <p>
-          Ton compte et son historique sont conservés tant que ton compte est
-          actif, puis supprimés ou anonymisés dans un délai de{" "}
-          <mark>[À VALIDER PAR JURISTE&nbsp;: durée de conservation précise, p.
-          ex. 12 mois après suppression du compte]</mark>. Les données de
-          facturation sont conservées pendant la durée légale comptable
-          ivoirienne <mark>[À VALIDER PAR JURISTE&nbsp;: 10 ans, à
-          confirmer]</mark>.
+          Tant que ton compte est actif, SPAWT conserve ton profil et son
+          historique. Si tu demandes la suppression de ton compte, notre
+          équipe traite ta demande dans un délai maximal de 30 jours.
+          Elle supprime le compte et ses données associées, y compris
+          l’adresse e-mail et les identifiants de connexion liés au compte
+          chez SPAWT. Tes avis publiés sont anonymisés. Les factures sont
+          conservées pendant la durée légale applicable.
         </p>
 
         <h2>5. Où sont hébergées tes données</h2>
@@ -115,14 +132,13 @@ export default function ConfidentialitePage() {
           Conformément à la loi n°&nbsp;2013-450, tu disposes d'un droit
           d'accès, de rectification, de suppression et d'opposition sur tes
           données. Pour l'exercer&nbsp;: écris à{" "}
-          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> depuis le
-          numéro ou l'adresse liés à ton compte. On te répond sous{" "}
-          <mark>[À VALIDER PAR JURISTE&nbsp;: délai de réponse, p. ex. 30
-          jours]</mark>. Tu peux aussi saisir l'ARTCI si tu estimes que tes
+          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> en précisant ta
+          demande. Ne transmets aucun mot de passe ni code de connexion.
+          Tu peux aussi saisir l'ARTCI si tu estimes que tes
           droits ne sont pas respectés.
         </p>
         <p>
-          La suppression de ton compte est aussi disponible directement dans
+          Tu peux aussi demander la suppression de ton compte dans
           l'app (Profil → Réglages → Supprimer mon compte), comme l'exigent les
           politiques App Store et Google Play. Procédure détaillée (y compris
           sans l'app)&nbsp;: voir la page{" "}
